@@ -42,8 +42,26 @@ no Logi Options+ required.
 | **Dial 0** (push-encoder, `0x01`) | Top-left | Context-aware game dial: **Speed Limiter** up/down/toggle by default; **Salvage Beam Spacing** on `Salvage`; **Scan Focus / Ping** on `Scanning` |
 | **Dial 1** (push-encoder, `0x02`) | Mid-left | Turn to adjust LCD brightness (`0..=10`); push to advance to next page |
 
-All physical button and dial mappings can be customized in `loupedeck.toml` (generate a starter file
-with `sc-loupedeck --write-config loupedeck.toml`).
+All touchscreen pages, 5×3 buttons/gauges, physical RGB buttons, and rotary dials can be customized
+visually in the built-in browser editor (or manually in `loupedeck-layout.json` / `loupedeck.toml`).
+
+## Built-in Visual Layout & Button Editor
+
+Whenever `sc-loupedeck` is running, open **http://127.0.0.1:8643/** in your browser (or launch with
+`sc-loupedeck.exe --editor` to open it automatically) and click **Layout Editor**:
+
+- **Pages**: Add new pages, rename, duplicate, reorder (`←` / `→`), or delete pages.
+- **5×3 Touchscreen Grid**: Drag-and-drop tiles to rearrange or swap slots, click empty slots to add
+  new buttons, copy/move buttons across pages, or delete slots.
+- **All StarDeck Key Types**: Configure Trigger Actions (searchable Star Citizen actions), State
+  Toggles, Gauges, Annunciators, Boost, Flight Instruments, Ship Status, Master/Operator Modes,
+  Quantum Drive, Navigation, Mission, Pilot, Profile Navigation, Game Status, custom Star Citizen
+  SVG icons, colors, and Windows keyboard shortcuts.
+- **Physical RGB Buttons & Dials**: Click any of the 4 physical buttons or 2 rotary dials to customize
+  labels, active/idle LED colors, page bindings, game actions, and per-page dial overrides.
+- **Instant Live Save**: Changes save automatically to `loupedeck-layout.json` and `loupedeck.toml`
+  next to the executable and hot-reload directly onto your Loupedeck Live S—no rebuild needed.
+  Use **Export / Import** to back up or share layouts, or **Reset** in Settings to restore defaults.
 
 ## Testing on macOS (No Hardware Needed)
 
@@ -141,8 +159,10 @@ sc-loupedeck/
    .\target\release\sc-loupedeck.exe
    ```
    Useful flags:
+   - `--editor` — launch and automatically open the visual Layout Editor in your browser (`http://127.0.0.1:8643/#edit`)
    - `--demo` — test live gauges and annunciators on your hardware before launching Star Citizen
-   - `--web` — mirror the Live S in a local browser (`http://127.0.0.1:8643/`) while driving hardware
+   - `--web 127.0.0.1:8643` — customize the web preview & editor address (enabled by default; pass `--no-web` to disable)
+   - `--layout <path>` — override the path to `loupedeck-layout.json`
    - `--port COM4` — pin a specific COM port if auto-discovery doesn't match
    - `--passphrase <value>` — override automatic `attributes.xml` passphrase discovery
    - `--write-config loupedeck.toml` — export a customizable config file

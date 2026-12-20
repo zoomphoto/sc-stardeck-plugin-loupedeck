@@ -1,5 +1,5 @@
 use std::net::SocketAddr;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use anyhow::{bail, Result};
 use clap::Parser;
@@ -8,6 +8,7 @@ use sc_loupedeck::driver::{self, MAX_BRIGHTNESS};
 use sc_loupedeck::host::{self, HostOptions};
 
 const BUNDLE_NAME: &str = "com.cloudimperiumgames.stardeck.sdPlugin";
+const DEFAULT_WEB_ADDR: &str = "127.0.0.1:8643";
 
 /// Unofficial standalone Loupedeck Live S host for Star Citizen telemetry.
 #[derive(Debug, Parser)]
@@ -17,9 +18,13 @@ struct Cli {
     #[arg(long)]
     bundle: Option<PathBuf>,
 
-    /// Path to TOML configuration file (optional; defaults are used if omitted).
+    /// Path to TOML configuration file (optional; defaults to `loupedeck.toml`).
     #[arg(long, short = 'c')]
     config: Option<PathBuf>,
+
+    /// Path to custom layout JSON file (optional; defaults to `loupedeck-layout.json`).
+    #[arg(long)]
+    layout: Option<PathBuf>,
 
     /// Write a default `loupedeck.toml` configuration file to this path and exit.
     #[arg(long)]
@@ -49,11 +54,19 @@ struct Cli {
     #[arg(long)]
     no_haptics: bool,
 
-    /// Start a browser-based Loupedeck Live S preview/simulator on this address (e.g. `127.0.0.1:8643`).
-    #[arg(long, num_args = 0..=1, default_missing_value = "127.0.0.1:8643")]
+    /// Address for the built-in web preview & layout editor (default: `127.0.0.1:8643`).
+    #[arg(long, num_args = 0..=1, default_missing_value = DEFAULT_WEB_ADDR)]
     web: Option<SocketAddr>,
 
-    /// Simulator-only mode: do not open USB serial; automatically starts `--web` if unset.
+    /// Disable the built-in web preview & layout editor server.
+    #[arg(long, conflicts_with_all = ["web", "editor", "simulate"])]
+    no_web: bool,
+
+    /// Open the built-in web layout editor in your default browser on startup.
+    #[arg(long)]
+    editor: bool,
+
+    /// Simulator-only mode: do not open USB serial; serves the web simulator & editor.
     #[arg(long)]
     simulate: bool,
 
@@ -103,16 +116,30 @@ async fn main() -> Result<()> {
         return Ok(());
     }
 
-    let mut config = match &cli.config {
-        Some(path) => Config::load(path)?,
+    let user_dir = default_user_data_dir();
+    let config_path = match &cli.config {
+        Some(path) => path.clone(),
         None => {
-            let default_path = Path::new("loupedeck.toml");
-            if default_path.is_file() {
-                Config::load(default_path)?
+            let cwd_cfg = PathBuf::from("loupedeck.toml");
+            if cwd_cfg.is_file() {
+                cwd_cfg
             } else {
-                Config::default()
+                user_dir.join("loupedeck.toml")
             }
         }
+    };
+    let layout_path = match &cli.layout {
+        Some(path) => path.clone(),
+        None => config_path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .map_or_else(|| PathBuf::from("loupedeck-layout.json"), |p| p.join("loupedeck-layout.json")),
+    };
+
+    let mut config = if config_path.is_file() {
+        Config::load(&config_path)?
+    } else {
+        Config::default()
     };
 
     if let Some(port) = cli.port {
@@ -132,20 +159,65 @@ async fn main() -> Result<()> {
     }
 
     let bundle_dir = resolve_bundle(cli.bundle)?;
-    let web_addr = if cli.simulate {
-        Some(cli.web.unwrap_or_else(|| "127.0.0.1:8643".parse().unwrap()))
+    let web_addr = if cli.no_web {
+        None
     } else {
-        cli.web
+        Some(cli.web.unwrap_or_else(|| DEFAULT_WEB_ADDR.parse().unwrap()))
     };
 
     tracing::info!("using StarDeck bundle at {}", bundle_dir.display());
+    tracing::info!("config file: {}", config_path.display());
+    tracing::info!("layout file: {}", layout_path.display());
+
+    if let Some(addr) = web_addr {
+        let url = if cli.editor {
+            format!("http://{addr}/#edit")
+        } else {
+            format!("http://{addr}/")
+        };
+        tracing::info!("web preview & layout editor: {url}");
+        if cli.editor {
+            open_browser(&url);
+        }
+    }
+
     host::run(HostOptions {
         bundle_dir,
         config,
+        config_path,
+        layout_path,
         simulate_only: cli.simulate,
         web_addr,
     })
     .await
+}
+
+fn default_user_data_dir() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            if parent.join(BUNDLE_NAME).is_dir() || parent.join("manifest.json").is_file() {
+                return parent.to_owned();
+            }
+        }
+    }
+    std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
+}
+
+fn open_browser(url: &str) {
+    #[cfg(target_os = "windows")]
+    {
+        let _ = std::process::Command::new("cmd")
+            .args(["/C", "start", "", url])
+            .spawn();
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open").arg(url).spawn();
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        let _ = std::process::Command::new("xdg-open").arg(url).spawn();
+    }
 }
 
 fn resolve_bundle(explicit: Option<PathBuf>) -> Result<PathBuf> {

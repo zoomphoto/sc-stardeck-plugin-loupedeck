@@ -3,86 +3,226 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Loupedeck Live S — Star Citizen Telemetry Host</title>
+<title>Loupedeck Live S — Star Citizen Telemetry &amp; Layout Editor</title>
 <style>
   :root {
-    --bg: #0c0f14;
+    --bg: #0b0e14;
+    --panel: #131822;
+    --panel2: #19202e;
     --chassis: #181c24;
     --bezel: #07080a;
-    --border: #2a3140;
-    --text: #dce6f5;
-    --muted: #7c8aa3;
+    --border: #283142;
+    --border-hi: #3c4d69;
+    --text: #e2ebf8;
+    --muted: #8494ad;
     --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.14);
+    --good: #4ade80;
+    --warn: #f59e0b;
+    --danger: #f87171;
   }
-  * { box-sizing: border-box; user-select: none; }
+  * { box-sizing: border-box; }
   body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(circle at top, #141b29 0%, var(--bg) 65%);
+    background: radial-gradient(circle at top, #141c2c 0%, var(--bg) 62%);
     color: var(--text);
     font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 24px 16px;
-    gap: 18px;
+    padding: 18px 16px 28px;
+    gap: 14px;
   }
+
+  /* Header */
   header {
     width: 100%;
-    max-width: 820px;
+    max-width: 1260px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    background: rgba(24, 28, 36, 0.85);
+    gap: 10px;
+    background: rgba(19, 24, 34, 0.92);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 12px 16px;
+    padding: 10px 14px;
   }
-  .title { font-weight: 700; letter-spacing: 0.04em; font-size: 15px; }
-  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .pill {
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .title { font-weight: 700; letter-spacing: 0.04em; font-size: 14px; }
+  .mode-switch {
+    display: inline-flex;
+    background: #0c1018;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
     font-size: 12px;
-    padding: 4px 10px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .mode-btn.active {
+    background: var(--accent-bg);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .pill {
+    font-size: 11px;
+    padding: 4px 9px;
     border-radius: 999px;
-    background: #10141c;
+    background: #0e131c;
     border: 1px solid var(--border);
     color: var(--muted);
   }
-  .pill.live { color: #4ade80; border-color: #166534; }
+  .pill.live { color: var(--good); border-color: #166534; }
   .pill.page { color: var(--accent); border-color: #0369a1; font-weight: 600; }
 
+  /* Generic buttons & form controls */
+  .btn {
+    background: #171f2d;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--border-hi); background: #1e283b; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .btn.primary:hover:not(:disabled) { background: #0369a1; }
+  .btn.danger {
+    background: rgba(248, 113, 113, 0.12);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #fca5a5;
+  }
+  .btn.danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.22); }
+  .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+  .btn.active-tab { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+  /* Workspace layout */
+  .workspace {
+    width: 100%;
+    max-width: 1260px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .deck-column {
+    flex: 1 1 680px;
+    max-width: 820px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .inspector {
+    width: 410px;
+    flex: 0 0 410px;
+    max-width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+  }
+  body.edit-mode .inspector { display: flex; }
+
+  /* Page Bar */
+  .page-bar {
+    width: 100%;
+    background: rgba(19, 24, 34, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pages { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .page-btn {
+    background: #141923;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .page-btn:hover { border-color: var(--border-hi); }
+  .page-btn.active { border-color: var(--accent); color: var(--accent); background: #0f2234; font-weight: 700; }
+  .page-actions { display: none; flex-wrap: wrap; gap: 5px; align-items: center; }
+  body.edit-mode .page-actions { display: flex; }
+
+  /* Loupedeck Device Chassis */
   .device {
     background: linear-gradient(180deg, #222834 0%, var(--chassis) 100%);
     border: 2px solid #2e3646;
     border-radius: 22px;
-    padding: 22px 24px;
+    padding: 20px 22px;
     box-shadow: 0 24px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
     display: grid;
     grid-template-columns: 92px auto 76px;
-    gap: 20px;
+    gap: 18px;
     align-items: center;
+    user-select: none;
   }
-
   .stack {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    height: 290px;
+    height: 294px;
     padding: 6px 0;
   }
-
   .dial-wrap {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    transition: border-color 0.12s, background 0.12s;
   }
+  body.edit-mode .dial-wrap:hover { border-color: rgba(56, 189, 248, 0.45); cursor: pointer; }
+  .dial-wrap.selected { border-color: var(--accent); background: var(--accent-bg); }
   .dial {
-    width: 68px;
-    height: 68px;
+    width: 66px;
+    height: 66px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #3a4252, #12161f 75%);
     border: 3px solid #485266;
@@ -102,10 +242,7 @@
     border-radius: 2px;
     background: var(--accent);
   }
-  .dial-controls {
-    display: flex;
-    gap: 4px;
-  }
+  .dial-controls { display: flex; gap: 4px; }
   .dial-btn {
     background: #11151d;
     border: 1px solid var(--border);
@@ -122,11 +259,15 @@
     color: var(--muted);
     text-transform: uppercase;
     text-align: center;
+    max-width: 86px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .phys-btn {
-    width: 52px;
-    height: 52px;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
     border: 2px solid #3c4558;
     background: #10141c;
@@ -136,38 +277,41 @@
     letter-spacing: 0.04em;
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    transition: transform 0.07s ease, box-shadow 0.15s ease;
+    transition: transform 0.07s ease, box-shadow 0.15s ease, outline 0.12s;
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
+    padding: 4px;
   }
   .phys-btn:active { transform: scale(0.92); }
+  .phys-btn.selected { outline: 3px solid var(--accent); outline-offset: 3px; }
 
   .screen-bezel {
     background: var(--bezel);
     border-radius: 14px;
-    padding: 12px 18px;
+    padding: 12px 16px;
     border: 2px solid #0e1118;
     box-shadow: inset 0 0 18px rgba(0,0,0,0.9);
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(5, 84px);
-    grid-template-rows: repeat(3, 84px);
+    grid-template-columns: repeat(5, 86px);
+    grid-template-rows: repeat(3, 86px);
     gap: 10px;
   }
   .key {
-    width: 84px;
-    height: 84px;
+    width: 86px;
+    height: 86px;
     border-radius: 10px;
     background: #04060a;
-    border: 1px solid #1a2130;
+    border: 2px solid #1a2130;
     overflow: hidden;
     cursor: pointer;
     position: relative;
-    transition: transform 0.06s ease, border-color 0.12s ease;
+    transition: transform 0.06s ease, border-color 0.12s ease, box-shadow 0.12s ease;
   }
-  .key:hover { border-color: #3b4b68; }
+  .key:hover { border-color: #4b5e80; }
   .key.pressed { transform: scale(0.94); border-color: var(--accent); }
   .key img {
     width: 100%;
@@ -176,110 +320,542 @@
     object-fit: cover;
     pointer-events: none;
   }
-
-  .toolbar {
-    width: 100%;
-    max-width: 820px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  .key .slot-coord {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    font-size: 9px;
+    font-family: ui-monospace, Consolas, monospace;
+    color: rgba(255,255,255,0.55);
+    background: rgba(0,0,0,0.65);
+    padding: 1px 4px;
+    border-radius: 4px;
+    display: none;
+    pointer-events: none;
+  }
+  .key .slot-empty {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    color: #4f607d;
+    font-size: 22px;
+    font-weight: 300;
+    pointer-events: none;
+  }
+  body.edit-mode .key { cursor: grab; }
+  body.edit-mode .key .slot-coord { display: block; }
+  body.edit-mode .key.empty { border-style: dashed; border-color: #2c384e; background: #0a0f18; }
+  body.edit-mode .key.empty .slot-empty { display: flex; }
+  body.edit-mode .key.empty:hover { border-color: var(--accent); }
+  body.edit-mode .key.empty:hover .slot-empty { color: var(--accent); }
+  body.edit-mode .key.selected {
+    border-color: var(--accent);
+    border-style: solid;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 0 18px rgba(56, 189, 248, 0.35);
+  }
+  body.edit-mode .key.drag-over {
+    border-color: var(--good);
+    border-style: solid;
+    transform: scale(1.04);
+    box-shadow: 0 0 16px rgba(74, 222, 128, 0.45);
+  }
+
+  .hint-bar {
+    width: 100%;
     font-size: 12px;
     color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 4px;
   }
-  .pages { display: flex; flex-wrap: wrap; gap: 6px; }
-  .page-btn {
-    background: #141923;
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 12px;
-    cursor: pointer;
-  }
-  .page-btn.active { border-color: var(--accent); color: var(--accent); background: #0f2234; }
 
   .log {
     width: 100%;
-    max-width: 820px;
-    height: 150px;
+    height: 130px;
     overflow-y: auto;
     background: #080a0f;
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 9px 11px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 11px;
     line-height: 1.45;
     color: #9fb0c8;
-    user-select: text;
+  }
+
+  /* Inspector styling */
+  .insp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .insp-title { font-size: 14px; font-weight: 700; }
+  .insp-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #b7c5dc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .field-help { font-size: 10px; color: var(--muted); line-height: 1.35; }
+  input[type="text"], input[type="number"], input[type="password"], select, textarea {
+    width: 100%;
+    background: #0c1018;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea.code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    min-height: 96px;
+    resize: vertical;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row-inline { display: flex; gap: 6px; align-items: center; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    padding: 3px 0;
+  }
+  .check-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); }
+  .color-row { display: flex; gap: 6px; align-items: center; }
+  .color-row input[type="color"] {
+    width: 34px;
+    height: 30px;
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #0c1018;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .section-box {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .quick-card {
+    background: #0e141f;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 9px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .quick-card:hover { border-color: var(--accent); background: #132234; }
+  .quick-card strong { display: block; font-size: 12px; margin-bottom: 2px; }
+  .quick-card span { display: block; font-size: 10px; color: var(--muted); line-height: 1.3; }
+  .insp-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    position: sticky;
+    bottom: -14px;
+    background: var(--panel);
+    padding-bottom: 4px;
+  }
+  details {
+    background: #0d121c;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  summary {
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    user-select: none;
+  }
+  details[open] summary { margin-bottom: 8px; color: var(--text); }
+
+  /* Icon Picker Grid */
+  .icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    max-height: 210px;
+    overflow-y: auto;
+    padding: 4px;
+    background: #090d14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .icon-tile {
+    background: #131a26;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 9px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .icon-tile:hover { border-color: var(--accent); color: var(--text); }
+  .icon-tile.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  .icon-tile img { width: 26px; height: 26px; object-fit: contain; filter: invert(0.92); }
+  .icon-tile span { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Universal Button Search */
+  .search-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .search-input-wrap {
+    position: relative;
+  }
+  .search-input-wrap input {
+    padding-left: 10px;
+    padding-right: 28px;
+    font-size: 12px;
+    border-color: var(--border-hi);
+    background: #0a0f18;
+  }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+  .search-clear:hover { color: var(--text); }
+  .cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .cat-pill {
+    background: #0e1420;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .cat-pill:hover { border-color: var(--border-hi); color: var(--text); }
+  .cat-pill.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .res-item {
+    background: #0e141f;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: border-color 0.1s, background 0.1s;
+  }
+  .res-item:hover { border-color: var(--accent); background: #132234; }
+  .res-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .res-title { font-size: 12px; font-weight: 600; color: var(--text); }
+  .res-sub { font-size: 10px; color: var(--muted); }
+  .badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .badge-action { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+  .badge-toggle { background: rgba(74, 222, 128, 0.14); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); }
+  .badge-gauge  { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+  .badge-warn   { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); }
+  .badge-keybind{ background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+  .badge-special{ background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+
+  .record-btn.recording {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: var(--warn);
+    color: #fde68a;
+    animation: pulseRec 0.9s infinite alternate;
+  }
+  @keyframes pulseRec { from { opacity: 0.75; } to { opacity: 1; } }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #132234;
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.err { background: #2c1215; border-color: var(--danger); color: #fecaca; }
+
+  @media (max-width: 1120px) {
+    .inspector { width: 100%; flex: 1 1 100%; max-height: none; }
   }
 </style>
 </head>
 <body>
   <header>
-    <div class="title">LOUPEDECK LIVE S &bull; STAR CITIZEN TELEMETRY</div>
+    <div class="brand">
+      <div class="title">LOUPEDECK LIVE S &bull; STAR CITIZEN</div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeLive">Live Deck</button>
+        <button class="mode-btn" id="modeEdit">Layout Editor</button>
+      </div>
+    </div>
     <div class="pill-row">
       <span id="hwStatus" class="pill">HW: simulator</span>
-      <span id="pageBadge" class="pill page">PAGE: —</span>
+      <span id="pageBadge" class="pill page">PAGE: &mdash;</span>
       <span id="brightBadge" class="pill">BRIGHTNESS: 8/10</span>
+      <button class="btn sm" id="btnSettings" title="Device, brightness, demo mode, and Star Citizen settings">Settings</button>
+      <button class="btn sm" id="btnExport" title="Download your custom layout as JSON">Export</button>
+      <button class="btn sm" id="btnImport" title="Import a layout JSON file">Import</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
     </div>
   </header>
 
-  <div class="device">
-    <div class="stack">
-      <div class="dial-wrap">
-        <div class="dial" id="dial0" title="Scroll to turn, click to push"><div class="dial-notch"></div></div>
-        <div class="dial-controls">
-          <button class="dial-btn" data-dial="0" data-delta="-1">&minus;</button>
-          <button class="dial-btn" data-dial="0" data-delta="1">+</button>
+  <div class="workspace">
+    <div class="deck-column">
+      <div class="page-bar">
+        <div class="pages" id="pageButtons"></div>
+        <div class="page-actions">
+          <button class="btn sm primary" id="btnAddPage">+ Page</button>
+          <button class="btn sm" id="btnRenamePage">Rename</button>
+          <button class="btn sm" id="btnDupPage">Duplicate</button>
+          <button class="btn sm" id="btnPageLeft" title="Move page left">&larr;</button>
+          <button class="btn sm" id="btnPageRight" title="Move page right">&rarr;</button>
+          <button class="btn sm danger" id="btnDelPage">Delete</button>
         </div>
-        <div class="control-label" id="dial0Label">DIAL 1</div>
       </div>
 
-      <div class="dial-wrap">
-        <div class="dial" id="dial1" title="Scroll to turn, click to push"><div class="dial-notch"></div></div>
-        <div class="dial-controls">
-          <button class="dial-btn" data-dial="1" data-delta="-1">&minus;</button>
-          <button class="dial-btn" data-dial="1" data-delta="1">+</button>
+      <div class="device">
+        <div class="stack">
+          <div class="dial-wrap" id="dialWrap0">
+            <div class="dial" id="dial0" title="Scroll to turn, click to push"><div class="dial-notch"></div></div>
+            <div class="dial-controls">
+              <button class="dial-btn" data-dial="0" data-delta="-1">&minus;</button>
+              <button class="dial-btn" data-dial="0" data-delta="1">+</button>
+            </div>
+            <div class="control-label" id="dial0Label">DIAL 1</div>
+          </div>
+
+          <div class="dial-wrap" id="dialWrap1">
+            <div class="dial" id="dial1" title="Scroll to turn, click to push"><div class="dial-notch"></div></div>
+            <div class="dial-controls">
+              <button class="dial-btn" data-dial="1" data-delta="-1">&minus;</button>
+              <button class="dial-btn" data-dial="1" data-delta="1">+</button>
+            </div>
+            <div class="control-label" id="dial1Label">DIAL 2</div>
+          </div>
+
+          <button class="phys-btn" id="btn0">PILOT</button>
         </div>
-        <div class="control-label" id="dial1Label">DIAL 2</div>
+
+        <div class="screen-bezel">
+          <div class="grid" id="grid"></div>
+        </div>
+
+        <div class="stack">
+          <button class="phys-btn" id="btn1">SHIP</button>
+          <button class="phys-btn" id="btn2">SELF</button>
+          <button class="phys-btn" id="btn3">MODE</button>
+        </div>
       </div>
 
-      <button class="phys-btn" id="btn0">PILOT</button>
+      <div class="hint-bar">
+        <span id="hint">Tip: Switch to <strong>Layout Editor</strong> to add/edit keys, drag-and-drop tiles, manage pages, or customize buttons &amp; dials.</span>
+      </div>
+
+      <div class="log" id="log"></div>
     </div>
 
-    <div class="screen-bezel">
-      <div class="grid" id="grid"></div>
-    </div>
-
-    <div class="stack">
-      <button class="phys-btn" id="btn1">SHIP</button>
-      <button class="phys-btn" id="btn2">SELF</button>
-      <button class="phys-btn" id="btn3">MODE</button>
-    </div>
+    <aside class="inspector" id="inspector">
+      <div class="insp-head">
+        <div>
+          <div class="insp-title">Layout Editor</div>
+          <div class="insp-sub">Click any tile, RGB button, or dial to edit</div>
+        </div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); line-height:1.5;">
+        Select any slot on the 5&times;3 touchscreen, drag tiles to rearrange or swap them, or click any of the 4 physical RGB buttons or 2 dials.
+      </div>
+    </aside>
   </div>
 
-  <div class="toolbar">
-    <div class="pages" id="pageButtons"></div>
-    <div id="hint">Tip: scroll over dials to rotate; hold touchscreen keys for hold-to-confirm actions.</div>
-  </div>
-
-  <div class="log" id="log"></div>
+  <div class="toast" id="toast"></div>
 
 <script>
+const THEME_ROLES = [
+  { value: '', label: '(Default)' },
+  { value: 'role:accent', label: 'Theme: Accent (Blue)' },
+  { value: 'role:ready', label: 'Theme: Ready (Green)' },
+  { value: 'role:caution', label: 'Theme: Caution (Amber)' },
+  { value: 'role:danger', label: 'Theme: Danger (Red)' },
+  { value: 'role:active', label: 'Theme: Active (Yellow)' },
+  { value: 'role:mode', label: 'Theme: Mode (Purple)' },
+  { value: 'role:charge', label: 'Theme: Charge (Teal)' },
+  { value: 'role:label', label: 'Theme: Label (Pale Blue)' },
+  { value: 'role:value', label: 'Theme: Value (White)' },
+  { value: 'role:track', label: 'Theme: Track (Dark Blue)' },
+  { value: 'role:face', label: 'Theme: Face (Near Black)' },
+  { value: 'role:absent', label: 'Theme: Absent (Grey)' },
+];
+
+const PRESS_CAPABLE_UUIDS = new Set([
+  'com.cloudimperiumgames.stardeck.gauge',
+  'com.cloudimperiumgames.stardeck.annunciator',
+  'com.cloudimperiumgames.stardeck.status',
+  'com.cloudimperiumgames.stardeck.flight-instrument',
+  'com.cloudimperiumgames.stardeck.ship-status',
+  'com.cloudimperiumgames.stardeck.navigation',
+  'com.cloudimperiumgames.stardeck.mission',
+  'com.cloudimperiumgames.stardeck.pilot',
+]);
+
+const ICON_CAPABLE_UUIDS = new Set([
+  'com.cloudimperiumgames.stardeck.gauge',
+  'com.cloudimperiumgames.stardeck.page-nav',
+  'com.cloudimperiumgames.stardeck.trigger',
+  'sc-loupedeck.hotkey',
+]);
+
+const HOTKEY_UUID = 'sc-loupedeck.hotkey';
+
+const BUTTON_KEYS = ['bottom_left', 'top_right', 'mid_right', 'bottom_right'];
+const BUTTON_TITLES = [
+  'Button 0 (Bottom-Left)',
+  'Button 1 (Top-Right)',
+  'Button 2 (Mid-Right)',
+  'Button 3 (Bottom-Right)',
+];
+const DIAL_KEYS = ['top', 'bottom'];
+const DIAL_TITLES = ['Dial 0 (Top-Left)', 'Dial 1 (Mid-Left)'];
+
 const gridEl = document.getElementById('grid');
+const inspectorEl = document.getElementById('inspector');
 const keyEls = [];
 const dialAngles = [0, 0];
 
+let editMode = false;
+let catalog = { action_types: [], game_actions: [], fields: [], icons: [], presets: [], keybind_presets: [] };
+let unifiedIndex = [];
+let searchQuery = '';
+let searchCategory = 'all';
+let appState = {
+  layout: null,
+  config: null,
+  active_page_id: '',
+  active_page: '',
+  config_path: '',
+  layout_path: '',
+};
+let selection = null; // { kind: 'slot', col, row } | { kind: 'button', index } | { kind: 'dial', index } | { kind: 'settings' }
+let dragSource = null;
+
+// Build 5x3 grid DOM
 for (let row = 0; row < 3; row++) {
   for (let col = 0; col < 5; col++) {
     const div = document.createElement('div');
     div.className = 'key';
+    div.dataset.col = col;
+    div.dataset.row = row;
+
     const img = document.createElement('img');
+    const coord = document.createElement('span');
+    coord.className = 'slot-coord';
+    coord.textContent = `${col},${row}`;
+    const emptyEl = document.createElement('div');
+    emptyEl.className = 'slot-empty';
+    emptyEl.textContent = '+';
+
     div.appendChild(img);
+    div.appendChild(coord);
+    div.appendChild(emptyEl);
+
+    // Live mode press / Edit mode select
     div.addEventListener('pointerdown', (e) => {
+      if (editMode) return;
       e.preventDefault();
       div.setPointerCapture(e.pointerId);
       div.classList.add('pressed');
@@ -292,22 +868,81 @@ for (let row = 0; row < 3; row++) {
     };
     div.addEventListener('pointerup', up);
     div.addEventListener('pointercancel', up);
+
+    div.addEventListener('click', () => {
+      if (!editMode) return;
+      selectTarget({ kind: 'slot', col, row });
+    });
+
+    // Drag & drop in edit mode
+    div.addEventListener('dragstart', (e) => {
+      if (!editMode) { e.preventDefault(); return; }
+      dragSource = { col, row };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', `${col},${row}`);
+    });
+    div.addEventListener('dragover', (e) => {
+      if (!editMode || !dragSource) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      div.classList.add('drag-over');
+    });
+    div.addEventListener('dragleave', () => div.classList.remove('drag-over'));
+    div.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      div.classList.remove('drag-over');
+      if (!editMode || !dragSource) return;
+      const from = dragSource;
+      dragSource = null;
+      if (from.col === col && from.row === row) return;
+      await swapOrMoveSlot(from.col, from.row, col, row);
+    });
+    div.addEventListener('dragend', () => {
+      dragSource = null;
+      keyEls.forEach(k => k.div.classList.remove('drag-over'));
+    });
+
     gridEl.appendChild(div);
-    keyEls.push({ div, img });
+    keyEls.push({ div, img, col, row });
   }
 }
 
+// Physical RGB buttons
 for (let i = 0; i < 4; i++) {
   const el = document.getElementById('btn' + i);
-  el.addEventListener('pointerdown', () => send({ t: 'button', index: i, down: true }));
-  el.addEventListener('pointerup', () => send({ t: 'button', index: i, down: false }));
+  el.addEventListener('pointerdown', () => {
+    if (editMode) return;
+    send({ t: 'button', index: i, down: true });
+  });
+  el.addEventListener('pointerup', () => {
+    if (editMode) return;
+    send({ t: 'button', index: i, down: false });
+  });
+  el.addEventListener('click', () => {
+    if (!editMode) return;
+    selectTarget({ kind: 'button', index: i });
+  });
 }
 
+// Rotary dials
 for (let i = 0; i < 2; i++) {
+  const wrap = document.getElementById('dialWrap' + i);
   const el = document.getElementById('dial' + i);
-  el.addEventListener('pointerdown', () => send({ t: 'dial_press', index: i, down: true }));
-  el.addEventListener('pointerup', () => send({ t: 'dial_press', index: i, down: false }));
+  wrap.addEventListener('click', (e) => {
+    if (!editMode) return;
+    if (e.target.classList.contains('dial-btn')) return;
+    selectTarget({ kind: 'dial', index: i });
+  });
+  el.addEventListener('pointerdown', () => {
+    if (editMode) return;
+    send({ t: 'dial_press', index: i, down: true });
+  });
+  el.addEventListener('pointerup', () => {
+    if (editMode) return;
+    send({ t: 'dial_press', index: i, down: false });
+  });
   el.addEventListener('wheel', (e) => {
+    if (editMode) return;
     e.preventDefault();
     const delta = e.deltaY < 0 ? 1 : -1;
     dialAngles[i] += delta * 24;
@@ -326,6 +961,53 @@ document.querySelectorAll('.dial-btn').forEach((btn) => {
   });
 });
 
+// Top bar controls
+document.getElementById('modeLive').addEventListener('click', () => setEditMode(false));
+document.getElementById('modeEdit').addEventListener('click', () => setEditMode(true));
+document.getElementById('btnSettings').addEventListener('click', () => {
+  setEditMode(true);
+  selectTarget({ kind: 'settings' });
+});
+document.getElementById('btnExport').addEventListener('click', exportBundleJson);
+document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', importBundleJson);
+
+// Page management actions
+document.getElementById('btnAddPage').addEventListener('click', addNewPage);
+document.getElementById('btnRenamePage').addEventListener('click', renameCurrentPage);
+document.getElementById('btnDupPage').addEventListener('click', duplicateCurrentPage);
+document.getElementById('btnPageLeft').addEventListener('click', () => moveCurrentPage(-1));
+document.getElementById('btnPageRight').addEventListener('click', () => moveCurrentPage(1));
+document.getElementById('btnDelPage').addEventListener('click', deleteCurrentPage);
+
+function setEditMode(enabled) {
+  editMode = enabled;
+  document.body.classList.toggle('edit-mode', enabled);
+  document.getElementById('modeLive').classList.toggle('active', !enabled);
+  document.getElementById('modeEdit').classList.toggle('active', enabled);
+  keyEls.forEach(k => { k.div.draggable = enabled; });
+  document.getElementById('hint').innerHTML = enabled
+    ? '<strong>Edit Mode:</strong> Click any tile, RGB button, or dial to edit. Drag-and-drop tiles to rearrange or swap. Changes save and update your Loupedeck live.'
+    : 'Tip: Scroll over dials to rotate; hold touchscreen keys for hold-to-confirm actions. Switch to <strong>Layout Editor</strong> to customize pages &amp; buttons.';
+  if (enabled) {
+    if (!selection) selection = { kind: 'slot', col: 0, row: 0 };
+    syncSlotMetadata();
+    renderInspector();
+  } else {
+    clearSelectionHighlight();
+  }
+}
+
+function showToast(msg, isErr = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.toggle('err', isErr);
+  el.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// WebSocket live connection
 let ws;
 function send(msg) {
   if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
@@ -344,6 +1026,30 @@ function connect() {
       setBtnColor(msg.index, msg.color);
     } else if (msg.t === 'status') {
       updateStatus(msg);
+    } else if (msg.t === 'layout_updated') {
+      appState.layout = msg.layout;
+      appState.active_page_id = msg.page_id;
+      appState.active_page = msg.page;
+      renderPageBar();
+      syncSlotMetadata();
+      if (editMode) renderInspector();
+    } else if (msg.t === 'config_updated') {
+      appState.config = msg.config;
+      if (msg.buttons) {
+        msg.buttons.forEach((b, idx) => {
+          const el = document.getElementById('btn' + idx);
+          if (el) el.textContent = b.label;
+          setBtnColor(idx, b.color);
+        });
+      }
+      if (msg.dials && msg.dials.length === 2) {
+        document.getElementById('dial0Label').textContent = msg.dials[0];
+        document.getElementById('dial1Label').textContent = msg.dials[1];
+      }
+      if (typeof msg.brightness === 'number') {
+        document.getElementById('brightBadge').textContent = `BRIGHTNESS: ${msg.brightness}/10`;
+      }
+      if (editMode && selection && selection.kind !== 'slot') renderInspector();
     } else if (msg.t === 'log') {
       appendLog(msg.line);
     }
@@ -365,9 +1071,16 @@ function updateStatus(msg) {
   hw.classList.toggle('live', Boolean(msg.hardware));
   document.getElementById('pageBadge').textContent = `PAGE: ${msg.page}`;
   document.getElementById('brightBadge').textContent = `BRIGHTNESS: ${msg.brightness}/10`;
+  if (msg.page_id) appState.active_page_id = msg.page_id;
+  if (msg.page) appState.active_page = msg.page;
   document.querySelectorAll('.page-btn').forEach((b) => {
-    b.classList.toggle('active', b.dataset.page === msg.page);
+    const match = msg.page_id ? b.dataset.pageId === msg.page_id : b.dataset.page === msg.page;
+    b.classList.toggle('active', match);
   });
+  syncSlotMetadata();
+  if (editMode && selection && selection.kind === 'slot') {
+    renderInspector();
+  }
 }
 
 function applySnapshot(snap) {
@@ -383,20 +1096,33 @@ function applySnapshot(snap) {
     document.getElementById('dial0Label').textContent = snap.dials[0];
     document.getElementById('dial1Label').textContent = snap.dials[1];
   }
-  const pagesEl = document.getElementById('pageButtons');
-  pagesEl.innerHTML = '';
-  snap.pages.forEach((name) => {
-    const btn = document.createElement('button');
-    btn.className = 'page-btn';
-    btn.dataset.page = name;
-    btn.textContent = name;
-    btn.addEventListener('click', () => send({ t: 'select_page', name }));
-    pagesEl.appendChild(btn);
-  });
+  if (snap.page_id) appState.active_page_id = snap.page_id;
+  if (snap.page) appState.active_page = snap.page;
+  renderPageBar(snap.pages);
   updateStatus(snap);
   const logEl = document.getElementById('log');
   logEl.innerHTML = '';
   (snap.logs || []).forEach(appendLog);
+}
+
+function renderPageBar(fallbackNames) {
+  const pagesEl = document.getElementById('pageButtons');
+  pagesEl.innerHTML = '';
+  const pages = appState.layout ? appState.layout.pages : (fallbackNames || []).map(n => ({ id: '', name: n }));
+  pages.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'page-btn';
+    btn.dataset.page = p.name;
+    btn.dataset.pageId = p.id;
+    btn.textContent = editMode ? `${idx + 1}. ${p.name}` : p.name;
+    const isActive = p.id ? p.id === appState.active_page_id : p.name === appState.active_page;
+    btn.classList.toggle('active', isActive);
+    btn.addEventListener('click', () => {
+      if (p.id) send({ t: 'select_page_id', id: p.id });
+      else send({ t: 'select_page', name: p.name });
+    });
+    pagesEl.appendChild(btn);
+  });
 }
 
 function appendLog(line) {
@@ -408,7 +1134,1654 @@ function appendLog(line) {
   logEl.scrollTop = logEl.scrollHeight;
 }
 
+// Data helpers
+function getCurrentPage() {
+  if (!appState.layout) return null;
+  return appState.layout.pages.find(p => p.id === appState.active_page_id) || appState.layout.pages[0] || null;
+}
+
+function getKeyAt(page, col, row) {
+  if (!page) return null;
+  return page.keys.find(k => k.col === col && k.row === row) || null;
+}
+
+function getActionType(uuid) {
+  return catalog.action_types.find(a => a.uuid === uuid) || null;
+}
+
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function clearSelectionHighlight() {
+  keyEls.forEach(k => k.div.classList.remove('selected'));
+  for (let i = 0; i < 4; i++) document.getElementById('btn' + i).classList.remove('selected');
+  for (let i = 0; i < 2; i++) document.getElementById('dialWrap' + i).classList.remove('selected');
+}
+
+function syncSlotMetadata() {
+  const page = getCurrentPage();
+  keyEls.forEach(({ div, col, row }) => {
+    const key = getKeyAt(page, col, row);
+    div.classList.toggle('empty', !key);
+    div.title = key ? `${getActionType(key.uuid)?.name || key.uuid} (${col},${row})` : `Empty slot (${col},${row}) — click to add`;
+  });
+  renderPageBar();
+  highlightSelection();
+}
+
+function highlightSelection() {
+  clearSelectionHighlight();
+  if (!editMode || !selection) return;
+  if (selection.kind === 'slot') {
+    const idx = selection.row * 5 + selection.col;
+    if (keyEls[idx]) keyEls[idx].div.classList.add('selected');
+  } else if (selection.kind === 'button') {
+    document.getElementById('btn' + selection.index)?.classList.add('selected');
+  } else if (selection.kind === 'dial') {
+    document.getElementById('dialWrap' + selection.index)?.classList.add('selected');
+  }
+}
+
+function selectTarget(target) {
+  selection = target;
+  highlightSelection();
+  renderInspector();
+}
+
+// API persistence
+async function loadEditorData() {
+  try {
+    const [stateRes, catRes] = await Promise.all([
+      fetch('/api/state').then(r => r.json()),
+      fetch('/api/catalog').then(r => r.json()),
+    ]);
+    appState = { ...appState, ...stateRes };
+    catalog = catRes;
+    buildUnifiedSearchIndex();
+    syncSlotMetadata();
+    if (location.hash === '#edit') {
+      setEditMode(true);
+    } else if (editMode) {
+      renderInspector();
+    }
+  } catch (err) {
+    showToast('Failed to load editor data: ' + err, true);
+  }
+}
+
+async function saveLayout(newLayout, selectPageId = null, toastMsg = 'Layout saved & applied to Loupedeck') {
+  const res = await fetch('/api/layout', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      layout: newLayout,
+      select_page_id: selectPageId || appState.active_page_id,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    showToast(data.error || 'Failed to save layout', true);
+    return false;
+  }
+  appState.layout = data.layout;
+  appState.active_page_id = data.active_page_id;
+  syncSlotMetadata();
+  renderInspector();
+  showToast(toastMsg);
+  return true;
+}
+
+async function saveConfig(newConfig, toastMsg = 'Config saved & applied') {
+  const res = await fetch('/api/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(newConfig),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    showToast(data.error || 'Failed to save config', true);
+    return false;
+  }
+  appState.config = data.config;
+  renderInspector();
+  showToast(toastMsg);
+  return true;
+}
+
+// Slot drag/drop swap
+async function swapOrMoveSlot(fromCol, fromRow, toCol, toRow) {
+  const layout = clone(appState.layout);
+  const page = layout.pages.find(p => p.id === appState.active_page_id);
+  if (!page) return;
+  const fromKey = page.keys.find(k => k.col === fromCol && k.row === fromRow);
+  const toKey = page.keys.find(k => k.col === toCol && k.row === toRow);
+  if (!fromKey && !toKey) return;
+  if (fromKey) { fromKey.col = toCol; fromKey.row = toRow; }
+  if (toKey) { toKey.col = fromCol; toKey.row = fromRow; }
+  selection = { kind: 'slot', col: toCol, row: toRow };
+  await saveLayout(layout, page.id, toKey ? 'Swapped tiles' : 'Moved tile');
+}
+
+// Page CRUD
+async function addNewPage() {
+  if (!appState.layout) return;
+  const name = prompt('New page name:', `Custom ${appState.layout.pages.length + 1}`);
+  if (!name || !name.trim()) return;
+  const layout = clone(appState.layout);
+  const id = 'page-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+  layout.pages.push({
+    id,
+    name: name.trim(),
+    keys: [
+      { col: 3, row: 2, uuid: 'com.cloudimperiumgames.stardeck.page-nav', name: 'Profile Navigation', settings: { nav_kind: 'cycle' } },
+      { col: 4, row: 2, uuid: 'com.cloudimperiumgames.stardeck.status', name: 'Game', settings: {} },
+    ],
+  });
+  selection = { kind: 'slot', col: 0, row: 0 };
+  await saveLayout(layout, id, `Created page "${name.trim()}"`);
+}
+
+async function renameCurrentPage() {
+  const cur = getCurrentPage();
+  if (!cur) return;
+  const next = prompt('Rename page:', cur.name);
+  if (!next || !next.trim() || next.trim() === cur.name) return;
+  const layout = clone(appState.layout);
+  const p = layout.pages.find(x => x.id === cur.id);
+  if (!p) return;
+  p.name = next.trim();
+  await saveLayout(layout, cur.id, `Renamed page to "${p.name}"`);
+}
+
+async function duplicateCurrentPage() {
+  const cur = getCurrentPage();
+  if (!cur) return;
+  const layout = clone(appState.layout);
+  const idx = layout.pages.findIndex(x => x.id === cur.id);
+  if (idx < 0) return;
+  const copy = clone(layout.pages[idx]);
+  copy.id = 'page-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+  copy.name = `${copy.name} Copy`;
+  layout.pages.splice(idx + 1, 0, copy);
+  await saveLayout(layout, copy.id, `Duplicated page as "${copy.name}"`);
+}
+
+async function moveCurrentPage(delta) {
+  const cur = getCurrentPage();
+  if (!cur) return;
+  const layout = clone(appState.layout);
+  const idx = layout.pages.findIndex(x => x.id === cur.id);
+  const target = idx + delta;
+  if (idx < 0 || target < 0 || target >= layout.pages.length) return;
+  const [moved] = layout.pages.splice(idx, 1);
+  layout.pages.splice(target, 0, moved);
+  await saveLayout(layout, cur.id, 'Reordered pages');
+}
+
+async function deleteCurrentPage() {
+  const cur = getCurrentPage();
+  if (!cur || !appState.layout) return;
+  if (appState.layout.pages.length <= 1) {
+    showToast('Cannot delete the last remaining page', true);
+    return;
+  }
+  if (!confirm(`Delete page "${cur.name}" and all ${cur.keys.length} of its buttons?`)) return;
+  const layout = clone(appState.layout);
+  const idx = layout.pages.findIndex(x => x.id === cur.id);
+  layout.pages.splice(idx, 1);
+  const nextId = layout.pages[Math.max(0, idx - 1)].id;
+  await saveLayout(layout, nextId, `Deleted page "${cur.name}"`);
+}
+
+// Export / Import
+function exportBundleJson() {
+  if (!appState.layout) return;
+  const blob = new Blob([JSON.stringify({
+    layout: appState.layout,
+    config: appState.config,
+  }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sc-loupedeck-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Exported sc-loupedeck-backup.json');
+}
+
+async function importBundleJson(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (parsed.layout && Array.isArray(parsed.layout.pages)) {
+      await saveLayout(parsed.layout, parsed.layout.pages[0]?.id, 'Imported layout');
+      if (parsed.config) {
+        await saveConfig(parsed.config, 'Imported layout + hardware config');
+      }
+    } else if (Array.isArray(parsed.pages)) {
+      await saveLayout(parsed, parsed.pages[0]?.id, 'Imported layout');
+    } else {
+      showToast('Unrecognized layout JSON file', true);
+    }
+  } catch (err) {
+    showToast('Import failed: ' + err, true);
+  }
+}
+
+// Inspector rendering router
+function renderInspector() {
+  if (!appState.layout || !appState.config) {
+    inspectorEl.innerHTML = '<div class="insp-sub">Loading catalog...</div>';
+    return;
+  }
+  if (!selection) {
+    selection = { kind: 'slot', col: 0, row: 0 };
+  }
+  if (selection.kind === 'slot') renderSlotInspector(selection.col, selection.row);
+  else if (selection.kind === 'button') renderButtonInspector(selection.index);
+  else if (selection.kind === 'dial') renderDialInspector(selection.index);
+  else if (selection.kind === 'settings') renderSettingsInspector();
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function defaultSettingsForUuid(uuid) {
+  switch (uuid) {
+    case 'com.cloudimperiumgames.stardeck.trigger':
+      return { action_name: 'v_lights' };
+    case 'com.cloudimperiumgames.stardeck.state-toggle':
+      return { field_id: 'gear', toggle_style: 'switch' };
+    case 'com.cloudimperiumgames.stardeck.gauge':
+      return { field_id: 'speed', visual: 'progress' };
+    case 'com.cloudimperiumgames.stardeck.annunciator':
+      return { field_id: 'ann_hit' };
+    case 'com.cloudimperiumgames.stardeck.flight-instrument':
+      return { instrument: 'speed' };
+    case 'com.cloudimperiumgames.stardeck.ship-status':
+      return { status_kind: 'shields' };
+    case 'com.cloudimperiumgames.stardeck.page-nav':
+      return { nav_kind: 'cycle' };
+    case HOTKEY_UUID:
+      return { keys: 'Alt+4', label: 'HOTKEY', color: '#38bdf8', bg_color: '#0b1220', show_keys: true };
+    default:
+      return {};
+  }
+}
+
+// Build a single searchable index across EVERY possible Star Citizen action, toggle, gauge,
+// annunciator, special StarDeck key, and default Star Citizen keyboard shortcut.
+function buildUnifiedSearchIndex() {
+  const items = [];
+
+  // 1. Curated Star Citizen Keyboard Shortcuts (e.g. Alt+4 Mining Laser High/Low)
+  (catalog.keybind_presets || []).forEach(p => {
+    items.push({
+      cat: 'keybind',
+      badge: 'KEYBIND',
+      badgeClass: 'badge-keybind',
+      title: `${p.title} (${p.keys})`,
+      sub: `${p.category} • Sends ${p.keys} directly to Star Citizen`,
+      search: `${p.title} ${p.label} ${p.keys} ${p.category} ${p.keywords || ''} hotkey shortcut keybind`.toLowerCase(),
+      uuid: HOTKEY_UUID,
+      settings: {
+        keys: p.keys,
+        label: p.label,
+        color: p.color || '#f59e0b',
+        bg_color: '#0b1220',
+        show_keys: true,
+      },
+    });
+  });
+
+  // 2. All Star Citizen Telemetry Trigger Actions (~193)
+  (catalog.game_actions || []).forEach(a => {
+    const pretty = a.name.replace(/^v_/, '').replace(/_/g, ' ');
+    const holdNote = a.hold_to_confirm ? ' • Hold-to-confirm' : '';
+    items.push({
+      cat: 'action',
+      badge: 'SC ACTION',
+      badgeClass: 'badge-action',
+      title: `${a.label} — ${pretty}`,
+      sub: `${a.category} • ${a.name}${holdNote}`,
+      search: `${a.label} ${a.name} ${pretty} ${a.category} trigger action`.toLowerCase(),
+      uuid: 'com.cloudimperiumgames.stardeck.trigger',
+      settings: { action_name: a.name },
+    });
+  });
+
+  // 3. State Toggles (toggleable / cycleable ship states)
+  const toggleFields = (catalog.fields || []).filter(f => f.access && f.access !== 'ReadOnly');
+  toggleFields.forEach(f => {
+    items.push({
+      cat: 'toggle',
+      badge: 'TOGGLE',
+      badgeClass: 'badge-toggle',
+      title: `${f.long_label || f.label} (${f.label})`,
+      sub: `Live State Toggle switch • ${f.id}`,
+      search: `${f.long_label || ''} ${f.label} ${f.id} state toggle switch`.toLowerCase(),
+      uuid: 'com.cloudimperiumgames.stardeck.state-toggle',
+      settings: { field_id: f.id, toggle_style: 'switch' },
+    });
+  });
+
+  // 4. Warning Annunciators
+  const annFields = (catalog.fields || []).filter(f => f.id.startsWith('ann_'));
+  annFields.forEach(f => {
+    items.push({
+      cat: 'warn',
+      badge: 'WARNING',
+      badgeClass: 'badge-warn',
+      title: `${f.long_label || f.label}`,
+      sub: `Ship warning lamp • ${f.id}`,
+      search: `${f.long_label || ''} ${f.label} ${f.id} warning annunciator lamp alert`.toLowerCase(),
+      uuid: 'com.cloudimperiumgames.stardeck.annunciator',
+      settings: { field_id: f.id },
+    });
+  });
+
+  // 5. All Live Telemetry Gauges (~138)
+  (catalog.fields || []).forEach(f => {
+    const unit = f.unit ? ` (${f.unit})` : '';
+    items.push({
+      cat: 'gauge',
+      badge: 'GAUGE',
+      badgeClass: 'badge-gauge',
+      title: `${f.long_label || f.label}${unit}`,
+      sub: `Live telemetry readout • ${f.id}`,
+      search: `${f.long_label || ''} ${f.label} ${f.id} ${f.unit || ''} gauge telemetry meter`.toLowerCase(),
+      uuid: 'com.cloudimperiumgames.stardeck.gauge',
+      settings: { field_id: f.id },
+    });
+  });
+
+  // 6. Special StarDeck Keys
+  const skipInSpecial = new Set([
+    'com.cloudimperiumgames.stardeck.trigger',
+    'com.cloudimperiumgames.stardeck.state-toggle',
+    'com.cloudimperiumgames.stardeck.gauge',
+    'com.cloudimperiumgames.stardeck.annunciator',
+    HOTKEY_UUID,
+  ]);
+  (catalog.action_types || []).forEach(at => {
+    if (skipInSpecial.has(at.uuid)) return;
+    items.push({
+      cat: 'special',
+      badge: 'SPECIAL',
+      badgeClass: 'badge-special',
+      title: at.name,
+      sub: at.tooltip || at.uuid,
+      search: `${at.name} ${at.tooltip || ''} ${at.uuid} special`.toLowerCase(),
+      uuid: at.uuid,
+      settings: defaultSettingsForUuid(at.uuid),
+    });
+  });
+
+  unifiedIndex = items;
+}
+
+// Detect whether a user's search string looks like a keyboard shortcut (e.g. "Alt+4", "alt-4", "Ctrl+Shift+F5", "F4")
+function parseKeybindLike(raw) {
+  const cleaned = raw.trim().replace(/\s+/g, '').replace(/-/g, '+');
+  if (!cleaned) return null;
+  const parts = cleaned.split('+').filter(Boolean);
+  if (parts.length === 0 || parts.length > 4) return null;
+  const mods = new Set(['ctrl', 'control', 'rctrl', 'shift', 'alt', 'ralt']);
+  const isSingleKey = (p) => /^([a-z0-9]|f([1-9]|1[0-9]|2[0-4])|num[0-9]|space|tab|enter|esc|escape|up|down|left|right|home|end|pgup|pgdn|ins|del)$/i.test(p);
+  if (parts.length === 1) {
+    if (/^(f([1-9]|1[0-9]|2[0-4])|num[0-9]|space|tab|enter|esc)$/i.test(parts[0])) {
+      return normalizeShortcutString(parts);
+    }
+    return null;
+  }
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (!mods.has(parts[i].toLowerCase())) return null;
+  }
+  if (!isSingleKey(parts[parts.length - 1])) return null;
+  return normalizeShortcutString(parts);
+}
+
+function normalizeShortcutString(parts) {
+  return parts.map(p => {
+    const lo = p.toLowerCase();
+    if (lo === 'control' || lo === 'ctrl') return 'Ctrl';
+    if (lo === 'rctrl') return 'RCtrl';
+    if (lo === 'shift') return 'Shift';
+    if (lo === 'alt') return 'Alt';
+    if (lo === 'ralt') return 'RAlt';
+    if (lo === 'escape') return 'Esc';
+    if (lo.length === 1) return lo.toUpperCase();
+    return p[0].toUpperCase() + p.slice(1);
+  }).join('+');
+}
+
+// Convert a browser KeyboardEvent into a sc_streamdeck::press::Shortcut string (e.g. "Alt+4", "Ctrl+Shift+F5")
+function keyEventToShortcut(e) {
+  const ignored = new Set(['Control', 'Shift', 'Alt', 'Meta']);
+  if (ignored.has(e.key)) return null;
+
+  const parts = [];
+  if (e.ctrlKey) parts.push('Ctrl');
+  if (e.shiftKey) parts.push('Shift');
+  if (e.altKey) parts.push('Alt');
+
+  let keyName = null;
+  if (/^Key([A-Z])$/.test(e.code)) keyName = e.code.slice(3);
+  else if (/^Digit([0-9])$/.test(e.code)) keyName = e.code.slice(5);
+  else if (/^Numpad([0-9])$/.test(e.code)) keyName = 'Num' + e.code.slice(6);
+  else if (/^F([1-9]|1[0-9]|2[0-4])$/.test(e.code)) keyName = e.code;
+  else {
+    const codeMap = {
+      Space: 'Space', Tab: 'Tab', Enter: 'Enter', Escape: 'Esc', Backspace: 'Backspace',
+      ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right',
+      Insert: 'Ins', Delete: 'Del', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn',
+      Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\',
+      Semicolon: ';', Quote: "'", Backquote: '`', Comma: ',', Period: '.', Slash: '/',
+    };
+    keyName = codeMap[e.code] || (e.key.length === 1 ? e.key.toUpperCase() : null);
+  }
+  if (!keyName) return null;
+  parts.push(keyName);
+  return parts.join('+');
+}
+
+function buildHotkeyRecorderInput(currentVal, onValueChange, placeholder = 'e.g. Alt+4, Ctrl+Shift+F5, F4') {
+  const row = document.createElement('div');
+  row.className = 'row-inline';
+
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.value = currentVal || '';
+  inp.placeholder = placeholder;
+
+  const recBtn = document.createElement('button');
+  recBtn.type = 'button';
+  recBtn.className = 'btn sm record-btn';
+  recBtn.textContent = 'Record';
+  recBtn.title = 'Click, then press any key combo on your keyboard (e.g. Alt+4)';
+
+  let recording = false;
+  let onKeyDown = null;
+
+  function stopRecording() {
+    if (!recording) return;
+    recording = false;
+    recBtn.classList.remove('recording');
+    recBtn.textContent = 'Record';
+    if (onKeyDown) window.removeEventListener('keydown', onKeyDown, true);
+    onKeyDown = null;
+  }
+
+  recBtn.addEventListener('click', () => {
+    if (recording) {
+      stopRecording();
+      return;
+    }
+    recording = true;
+    recBtn.classList.add('recording');
+    recBtn.textContent = 'Press keys...';
+    onKeyDown = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const combo = keyEventToShortcut(e);
+      if (!combo) return; // wait until non-modifier key is pressed
+      inp.value = combo;
+      onValueChange(combo);
+      stopRecording();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+  });
+
+  inp.addEventListener('input', () => {
+    // Normalize friendly "Alt-4" -> "Alt+4" only if user didn't type a bare minus
+    onValueChange(inp.value.trim());
+  });
+
+  row.appendChild(inp);
+  row.appendChild(recBtn);
+  return row;
+}
+
+function buildUniversalSearchWidget(onPick, initialExpanded = true) {
+  const box = document.createElement('div');
+  box.className = 'section-box search-panel';
+
+  const titleRow = document.createElement('div');
+  titleRow.className = 'section-title';
+  titleRow.textContent = 'Search All Actions, Toggles, Gauges & Keybinds';
+  box.appendChild(titleRow);
+
+  const inputWrap = document.createElement('div');
+  inputWrap.className = 'search-input-wrap';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.value = searchQuery;
+  input.placeholder = 'Search "mining", "laser", "alt+4", "shield", "gear", "fuel"...';
+  const clearBtn = document.createElement('button');
+  clearBtn.type = 'button';
+  clearBtn.className = 'search-clear';
+  clearBtn.innerHTML = '&times;';
+  clearBtn.title = 'Clear search';
+  inputWrap.appendChild(input);
+  inputWrap.appendChild(clearBtn);
+  box.appendChild(inputWrap);
+
+  const pills = document.createElement('div');
+  pills.className = 'cat-pills';
+  const cats = [
+    ['all', 'All'],
+    ['action', 'SC Actions'],
+    ['keybind', 'Keybinds'],
+    ['toggle', 'Toggles'],
+    ['gauge', 'Gauges'],
+    ['warn', 'Warnings'],
+    ['special', 'Special'],
+  ];
+  cats.forEach(([id, lbl]) => {
+    const p = document.createElement('button');
+    p.type = 'button';
+    p.className = 'cat-pill' + (searchCategory === id ? ' active' : '');
+    p.dataset.cat = id;
+    p.textContent = lbl;
+    p.addEventListener('click', () => {
+      searchCategory = id;
+      pills.querySelectorAll('.cat-pill').forEach(el => el.classList.toggle('active', el.dataset.cat === id));
+      renderList();
+    });
+    pills.appendChild(p);
+  });
+  box.appendChild(pills);
+
+  const list = document.createElement('div');
+  list.className = 'search-results';
+  box.appendChild(list);
+
+  function renderList() {
+    const raw = input.value;
+    searchQuery = raw;
+    clearBtn.style.display = raw ? 'block' : 'none';
+    const tokens = raw.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const detectedKeybind = parseKeybindLike(raw);
+
+    list.innerHTML = '';
+
+    // Always offer a direct 1-click "Create Custom Keyboard Shortcut" option when user typed a keybind or is in keybind tab
+    if (detectedKeybind || searchCategory === 'keybind' || tokens.length > 0) {
+      const customBtn = document.createElement('button');
+      customBtn.type = 'button';
+      customBtn.className = 'res-item';
+      customBtn.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+      const keyPreview = detectedKeybind || 'Alt+4';
+      const labelPreview = detectedKeybind ? detectedKeybind.toUpperCase() : (raw.trim().slice(0, 14).toUpperCase() || 'CUSTOM KEY');
+      customBtn.innerHTML = `
+        <div class="res-top">
+          <span class="res-title">+ Custom Keyboard Shortcut${detectedKeybind ? `: ${escapeHtml(detectedKeybind)}` : ''}</span>
+          <span class="badge badge-keybind">CUSTOM KEY</span>
+        </div>
+        <span class="res-sub">${detectedKeybind
+          ? `Create a hotkey button sending ${escapeHtml(detectedKeybind)} (works for any Star Citizen keybind)`
+          : 'Bind any keyboard shortcut (e.g. Alt+4 for Mining Laser High/Low, F4, Ctrl+Shift+K)'}</span>
+      `;
+      customBtn.addEventListener('click', () => {
+        onPick(HOTKEY_UUID, {
+          keys: detectedKeybind || '',
+          label: detectedKeybind ? '' : raw.trim().slice(0, 16).toUpperCase(),
+          color: '#f59e0b',
+          bg_color: '#0b1220',
+          show_keys: true,
+        });
+      });
+      list.appendChild(customBtn);
+    }
+
+    const matches = unifiedIndex.filter(item => {
+      if (searchCategory !== 'all' && item.cat !== searchCategory) return false;
+      if (tokens.length === 0) return true;
+      return tokens.every(t => item.search.includes(t) || item.search.includes(t.replace(/-/g, '+')));
+    });
+
+    const limit = tokens.length > 0 ? 60 : 35;
+    matches.slice(0, limit).forEach(item => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'res-item';
+      el.innerHTML = `
+        <div class="res-top">
+          <span class="res-title">${escapeHtml(item.title)}</span>
+          <span class="badge ${item.badgeClass}">${item.badge}</span>
+        </div>
+        <span class="res-sub">${escapeHtml(item.sub)}</span>
+      `;
+      el.addEventListener('click', () => onPick(item.uuid, clone(item.settings)));
+      list.appendChild(el);
+    });
+
+    if (matches.length > limit) {
+      const more = document.createElement('div');
+      more.className = 'field-help';
+      more.style.textAlign = 'center';
+      more.style.padding = '4px';
+      more.textContent = `Showing ${limit} of ${matches.length} matches — keep typing to narrow down.`;
+      list.appendChild(more);
+    } else if (matches.length === 0) {
+      const none = document.createElement('div');
+      none.className = 'field-help';
+      none.style.padding = '6px 2px';
+      none.textContent = 'No built-in Star Citizen telemetry action matches that search. Use "+ Custom Keyboard Shortcut" above to send any keybind (like Alt+4)!';
+      list.appendChild(none);
+    }
+  }
+
+  clearBtn.addEventListener('click', () => { input.value = ''; renderList(); input.focus(); });
+  input.addEventListener('input', renderList);
+  renderList();
+
+  if (initialExpanded) {
+    setTimeout(() => input.focus(), 0);
+  }
+  return box;
+}
+
+// ---- A. Touchscreen Slot Inspector ----
+function renderSlotInspector(col, row) {
+  const page = getCurrentPage();
+  const key = getKeyAt(page, col, row);
+
+  if (!key) {
+    inspectorEl.innerHTML = `
+      <div class="insp-head">
+        <div>
+          <div class="insp-title">Empty Slot (${col}, ${row})</div>
+          <div class="insp-sub">Page: ${escapeHtml(page?.name || '')} &bull; Search any action, gauge, toggle, or keybind</div>
+        </div>
+      </div>
+      <div id="universalSearchHost"></div>
+    `;
+    document.getElementById('universalSearchHost').appendChild(
+      buildUniversalSearchWidget((uuid, settings) => addKeyAt(col, row, uuid, settings), true)
+    );
+    return;
+  }
+
+  const actionType = getActionType(key.uuid);
+  const schema = actionType?.schema || { properties: {} };
+  const draft = clone(key);
+  draft.settings = draft.settings || {};
+
+  inspectorEl.innerHTML = `
+    <div class="insp-head">
+      <div>
+        <div class="insp-title">Slot (${col}, ${row}) &bull; ${escapeHtml(actionType?.name || 'Custom Key')}</div>
+        <div class="insp-sub">Page: ${escapeHtml(page.name)}</div>
+      </div>
+      <div class="row-inline">
+        <button class="btn sm" id="btnDupKey" title="Copy to next empty slot">Copy</button>
+        <button class="btn sm danger" id="btnDelKey" title="Clear this slot">Delete</button>
+      </div>
+    </div>
+
+    <details id="replaceSearchDetails">
+      <summary>Search &amp; Replace with Any Action, Gauge, Toggle, or Keybind...</summary>
+      <div id="replaceSearchHost" style="margin-top:6px;"></div>
+    </details>
+
+    <div class="field-group">
+      <label>Button Type</label>
+      <select id="selActionType"></select>
+    </div>
+
+    <div id="schemaFields" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <div id="iconSection"></div>
+    <div id="pressSection"></div>
+
+    <details id="moveDetails">
+      <summary>Move / Copy to Another Page</summary>
+      <div class="row-inline">
+        <select id="selMovePage"></select>
+        <button class="btn sm" id="btnMoveToPage">Move</button>
+      </div>
+    </details>
+
+    <details id="rawJsonDetails">
+      <summary>Advanced Settings (Raw JSON)</summary>
+      <div class="field-group">
+        <textarea class="code" id="rawSettingsJson"></textarea>
+        <span class="field-help">Supports all StarDeck settings (e.g. bar_motion, progress_style, bg_opacity, range_min/max).</span>
+      </div>
+    </details>
+
+    <div class="insp-footer">
+      <button class="btn primary" id="btnSaveKey" style="flex:1; justify-content:center;">Apply &amp; Save</button>
+    </div>
+  `;
+
+  // Populate replace-button universal search when expanded
+  const replaceDet = document.getElementById('replaceSearchDetails');
+  let replaceMounted = false;
+  replaceDet.addEventListener('toggle', () => {
+    if (replaceDet.open && !replaceMounted) {
+      replaceMounted = true;
+      document.getElementById('replaceSearchHost').appendChild(
+        buildUniversalSearchWidget((uuid, settings) => addKeyAt(col, row, uuid, settings), true)
+      );
+    }
+  });
+
+  // Populate action type selector
+  const typeSel = document.getElementById('selActionType');
+  catalog.action_types.forEach(at => {
+    const opt = document.createElement('option');
+    opt.value = at.uuid;
+    opt.textContent = at.name;
+    opt.selected = at.uuid === draft.uuid;
+    typeSel.appendChild(opt);
+  });
+  typeSel.addEventListener('change', async () => {
+    const nextUuid = typeSel.value;
+    const nextType = getActionType(nextUuid);
+    const nextSettings = defaultSettingsForUuid(nextUuid);
+    // Preserve common style settings
+    ['label_text', 'label_size', 'bg_color', 'see_through', 'dead_tint'].forEach(k => {
+      if (draft.settings[k] !== undefined) nextSettings[k] = draft.settings[k];
+    });
+    await updateKeyAt(col, row, {
+      col, row,
+      uuid: nextUuid,
+      name: nextType?.name || '',
+      settings: nextSettings,
+      states: [],
+    });
+  });
+
+  // Render schema-driven fields
+  const fieldsHost = document.getElementById('schemaFields');
+  const props = schema.properties || {};
+  const rawJsonEl = document.getElementById('rawSettingsJson');
+  const syncRawJson = () => { rawJsonEl.value = JSON.stringify(draft.settings, null, 2); };
+  syncRawJson();
+
+  Object.entries(props).forEach(([propName, propDef]) => {
+    const fg = buildSchemaField(propName, propDef, draft.settings, syncRawJson);
+    if (fg) fieldsHost.appendChild(fg);
+  });
+
+  // Optional custom Star Citizen icon picker
+  if (ICON_CAPABLE_UUIDS.has(draft.uuid) && catalog.icons.length > 0) {
+    const iconKey = draft.uuid === 'com.cloudimperiumgames.stardeck.page-nav' ? 'nav_icon' : 'icon';
+    document.getElementById('iconSection').appendChild(buildIconPicker(iconKey, draft.settings, syncRawJson));
+  }
+
+  // Optional Press Action / Keyboard Shortcut section
+  if (PRESS_CAPABLE_UUIDS.has(draft.uuid)) {
+    document.getElementById('pressSection').appendChild(buildPressSection(draft.settings, syncRawJson));
+  }
+
+  // Move to another page controls
+  const moveSel = document.getElementById('selMovePage');
+  appState.layout.pages.forEach(p => {
+    if (p.id === page.id) return;
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.name;
+    moveSel.appendChild(opt);
+  });
+  if (moveSel.options.length === 0) {
+    document.getElementById('moveDetails').style.display = 'none';
+  }
+  document.getElementById('btnMoveToPage').addEventListener('click', () => moveKeyToPage(col, row, moveSel.value));
+
+  // Duplicate & Delete
+  document.getElementById('btnDupKey').addEventListener('click', () => duplicateKeyToEmptySlot(col, row));
+  document.getElementById('btnDelKey').addEventListener('click', () => deleteKeyAt(col, row));
+
+  // Raw JSON manual editing flag
+  let rawEdited = false;
+  rawJsonEl.addEventListener('input', () => { rawEdited = true; });
+
+  // Save key
+  document.getElementById('btnSaveKey').addEventListener('click', async () => {
+    let finalSettings = draft.settings;
+    if (rawEdited) {
+      try {
+        finalSettings = JSON.parse(rawJsonEl.value);
+      } catch (err) {
+        showToast('Invalid JSON in Advanced Settings: ' + err.message, true);
+        return;
+      }
+    }
+    draft.settings = finalSettings;
+    await updateKeyAt(col, row, draft);
+  });
+}
+
+function buildSchemaField(name, def, settings, onMutate) {
+  const wrap = document.createElement('div');
+  wrap.className = 'field-group';
+  const title = def.title || name;
+  const val = settings[name];
+
+  // Special case: Keyboard Shortcut recorder field (x-hotkey)
+  if (def['x-hotkey']) {
+    wrap.innerHTML = `<label>${escapeHtml(title)}</label>`;
+    wrap.appendChild(buildHotkeyRecorderInput(val || '', (next) => {
+      if (!next) delete settings[name];
+      else settings[name] = next;
+      onMutate();
+    }));
+    const help = document.createElement('span');
+    help.className = 'field-help';
+    help.textContent = 'Click "Record" and press your keybind (e.g. Alt+4), or type it directly (Ctrl, RCtrl, Shift, Alt, RAlt + key).';
+    wrap.appendChild(help);
+    return wrap;
+  }
+
+  // Special case: nav_page -> pick from user's actual pages!
+  if (name === 'nav_page') {
+    wrap.innerHTML = `<label>${escapeHtml(title)}</label>`;
+    const sel = document.createElement('select');
+    const optEmpty = document.createElement('option');
+    optEmpty.value = '';
+    optEmpty.textContent = '(Default / Page 1)';
+    sel.appendChild(optEmpty);
+    appState.layout.pages.forEach((p, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx + 1);
+      opt.textContent = `${idx + 1}: ${p.name}`;
+      if (Number(val) === idx + 1) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', () => {
+      if (sel.value === '') delete settings[name];
+      else settings[name] = Number(sel.value);
+      onMutate();
+    });
+    wrap.appendChild(sel);
+    return wrap;
+  }
+
+  // Special case: Star Citizen action_name -> searchable select with categories
+  if (name === 'action_name' && Array.isArray(def.oneOf)) {
+    return buildSearchableSelectField(title, def.oneOf, val || '', (next) => {
+      if (!next) delete settings[name];
+      else settings[name] = next;
+      onMutate();
+    }, 'Search Star Citizen actions (e.g. gear, lights, ping, eject, emote)...');
+  }
+
+  // Special case: field_id with many options -> searchable select
+  if (name === 'field_id' && Array.isArray(def.oneOf) && def.oneOf.length > 12) {
+    return buildSearchableSelectField(title, def.oneOf, val || '', (next) => {
+      if (!next) delete settings[name];
+      else settings[name] = next;
+      onMutate();
+    }, 'Search telemetry fields (e.g. speed, shield, fuel, health, gear)...');
+  }
+
+  // Enum / oneOf dropdown
+  if (Array.isArray(def.oneOf)) {
+    wrap.innerHTML = `<label>${escapeHtml(title)}</label>`;
+    const sel = document.createElement('select');
+    const empty = document.createElement('option');
+    empty.value = '';
+    empty.textContent = '(Default)';
+    sel.appendChild(empty);
+    def.oneOf.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.const;
+      opt.textContent = item.title || item.const;
+      if (val === item.const) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', () => {
+      if (sel.value === '') delete settings[name];
+      else settings[name] = sel.value;
+      onMutate();
+    });
+    wrap.appendChild(sel);
+    return wrap;
+  }
+
+  // Theme role + Hex color field
+  const isColor = Array.isArray(def.anyOf) && def.anyOf.some(x => x.pattern && x.pattern.includes('#'));
+  if (isColor) {
+    wrap.innerHTML = `<label>${escapeHtml(title)}</label>`;
+    const row = document.createElement('div');
+    row.className = 'color-row';
+    const roleSel = document.createElement('select');
+    THEME_ROLES.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r.value;
+      opt.textContent = r.label;
+      roleSel.appendChild(opt);
+    });
+    const customOpt = document.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = 'Custom Hex Color...';
+    roleSel.appendChild(customOpt);
+
+    const picker = document.createElement('input');
+    picker.type = 'color';
+    const isHex = typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val);
+    picker.value = isHex ? val : '#38bdf8';
+    roleSel.value = isHex ? '__custom__' : (val || '');
+
+    roleSel.addEventListener('change', () => {
+      if (roleSel.value === '') delete settings[name];
+      else if (roleSel.value === '__custom__') settings[name] = picker.value;
+      else settings[name] = roleSel.value;
+      onMutate();
+    });
+    picker.addEventListener('input', () => {
+      roleSel.value = '__custom__';
+      settings[name] = picker.value;
+      onMutate();
+    });
+    row.appendChild(roleSel);
+    row.appendChild(picker);
+    wrap.appendChild(row);
+    return wrap;
+  }
+
+  // Boolean checkbox
+  if (def.type === 'boolean') {
+    const lbl = document.createElement('label');
+    lbl.className = 'check-row';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = val !== undefined ? Boolean(val) : (name === 'dead_tint' || name === 'show_keys');
+    cb.addEventListener('change', () => {
+      settings[name] = cb.checked;
+      onMutate();
+    });
+    lbl.appendChild(cb);
+    lbl.appendChild(document.createTextNode(title));
+    wrap.appendChild(lbl);
+    return wrap;
+  }
+
+  // Number / Integer
+  if (def.type === 'integer' || def.type === 'number') {
+    wrap.innerHTML = `<label>${escapeHtml(title)}</label>`;
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    if (def.minimum !== undefined) inp.min = def.minimum;
+    if (def.maximum !== undefined) inp.max = def.maximum;
+    inp.value = val !== undefined ? String(val) : '';
+    inp.placeholder = '(Default)';
+    inp.addEventListener('input', () => {
+      if (inp.value === '') delete settings[name];
+      else settings[name] = Number(inp.value);
+      onMutate();
+    });
+    wrap.appendChild(inp);
+    return wrap;
+  }
+
+  // String input
+  wrap.innerHTML = `<label>${escapeHtml(title)}</label>`;
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  if (def.maxLength) inp.maxLength = def.maxLength;
+  inp.value = val !== undefined ? String(val) : '';
+  inp.placeholder = '(Default)';
+  inp.addEventListener('input', () => {
+    if (inp.value === '') delete settings[name];
+    else settings[name] = inp.value;
+    onMutate();
+  });
+  wrap.appendChild(inp);
+  return wrap;
+}
+
+function buildSearchableSelectField(title, options, currentVal, onChange, placeholder) {
+  const wrap = document.createElement('div');
+  wrap.className = 'field-group';
+  wrap.innerHTML = `<label>${escapeHtml(title)}</label>`;
+
+  const filter = document.createElement('input');
+  filter.type = 'text';
+  filter.placeholder = placeholder;
+
+  const sel = document.createElement('select');
+  sel.size = 1;
+
+  function populate(q) {
+    const query = q.trim().toLowerCase();
+    sel.innerHTML = '';
+    const empty = document.createElement('option');
+    empty.value = '';
+    empty.textContent = '(None selected)';
+    sel.appendChild(empty);
+
+    const filtered = options.filter(o => {
+      if (!query) return true;
+      const hay = `${o.const} ${o.title || ''} ${o.description || ''}`.toLowerCase();
+      return hay.includes(query);
+    });
+    filtered.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.const;
+      const cat = o.description ? ` [${o.description}]` : '';
+      opt.textContent = `${o.title || o.const}${cat}`;
+      if (o.const === currentVal) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    if (currentVal && !filtered.some(o => o.const === currentVal)) {
+      const keep = document.createElement('option');
+      keep.value = currentVal;
+      keep.textContent = `${currentVal} (current)`;
+      keep.selected = true;
+      sel.insertBefore(keep, sel.children[1] || null);
+    }
+  }
+
+  populate('');
+  filter.addEventListener('input', () => populate(filter.value));
+  sel.addEventListener('change', () => {
+    currentVal = sel.value;
+    onChange(sel.value);
+  });
+
+  wrap.appendChild(filter);
+  wrap.appendChild(sel);
+  return wrap;
+}
+
+function buildIconPicker(settingKey, settings, onMutate) {
+  const det = document.createElement('details');
+  const current = (settings[settingKey] || '').replace(/^sc:/, '');
+  det.innerHTML = `<summary>Custom Star Citizen Icon ${current ? '(set)' : '(optional)'}</summary>`;
+
+  const box = document.createElement('div');
+  box.style.display = 'flex';
+  box.style.flexDirection = 'column';
+  box.style.gap = '7px';
+
+  const row = document.createElement('div');
+  row.className = 'row-inline';
+  const search = document.createElement('input');
+  search.type = 'text';
+  search.placeholder = 'Search 220+ Star Citizen icons...';
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'btn sm';
+  clearBtn.textContent = 'Clear';
+  row.appendChild(search);
+  row.appendChild(clearBtn);
+
+  const grid = document.createElement('div');
+  grid.className = 'icon-picker-grid';
+
+  function renderIcons(q) {
+    const query = q.trim().toLowerCase();
+    const active = (settings[settingKey] || '').replace(/^sc:/, '');
+    grid.innerHTML = '';
+    const matches = catalog.icons.filter(ic =>
+      !query || `${ic.name} ${ic.group} ${ic.id}`.toLowerCase().includes(query)
+    ).slice(0, 60);
+
+    matches.forEach(ic => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'icon-tile' + (ic.id === active ? ' active' : '');
+      btn.title = `${ic.group}: ${ic.name}`;
+      btn.innerHTML = `<img loading="lazy" src="/api/icon?id=${encodeURIComponent(ic.id)}" alt="" /><span>${escapeHtml(ic.name)}</span>`;
+      btn.addEventListener('click', () => {
+        settings[settingKey] = 'sc:' + ic.id;
+        onMutate();
+        renderIcons(search.value);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  clearBtn.addEventListener('click', () => {
+    delete settings[settingKey];
+    onMutate();
+    renderIcons(search.value);
+  });
+  search.addEventListener('input', () => renderIcons(search.value));
+  det.addEventListener('toggle', () => { if (det.open) renderIcons(search.value); });
+
+  box.appendChild(row);
+  box.appendChild(grid);
+  det.appendChild(box);
+  return det;
+}
+
+function buildPressSection(settings, onMutate) {
+  const box = document.createElement('div');
+  box.className = 'section-box';
+  box.innerHTML = `<div class="section-title">On Press Action / Keyboard Shortcut</div>`;
+
+  const kindSel = document.createElement('select');
+  [
+    ['', 'Default / None'],
+    ['game', 'Fire Star Citizen Game Action'],
+    ['keys', 'Send Windows Keyboard Shortcut'],
+  ].forEach(([v, lbl]) => {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = lbl;
+    if ((settings.press_kind || '') === v) opt.selected = true;
+    kindSel.appendChild(opt);
+  });
+
+  const subHost = document.createElement('div');
+
+  function renderSub() {
+    subHost.innerHTML = '';
+    const k = kindSel.value;
+    if (k === 'game') {
+      const actionOpts = catalog.game_actions.map(a => ({
+        const: a.name,
+        title: `${a.label} (${a.name})`,
+        description: a.category,
+      }));
+      subHost.appendChild(buildSearchableSelectField('Press Game Action', actionOpts, settings.press_action || '', (v) => {
+        if (!v) delete settings.press_action;
+        else settings.press_action = v;
+        onMutate();
+      }, 'Search game action...'));
+    } else if (k === 'keys') {
+      const fg = document.createElement('div');
+      fg.className = 'field-group';
+      fg.innerHTML = `<label>Keyboard Shortcut</label>`;
+      fg.appendChild(buildHotkeyRecorderInput(settings.press_keys || '', (next) => {
+        if (!next) delete settings.press_keys;
+        else settings.press_keys = next;
+        onMutate();
+      }, 'e.g. Alt+4, Ctrl+Shift+F5, F4, V'));
+      const help = document.createElement('span');
+      help.className = 'field-help';
+      help.textContent = 'Click Record and press any key combo, or type Ctrl, Shift, Alt + key (F1-F24, Num0-Num9, arrows).';
+      fg.appendChild(help);
+      subHost.appendChild(fg);
+    }
+  }
+
+  kindSel.addEventListener('change', () => {
+    if (!kindSel.value) {
+      delete settings.press_kind;
+      delete settings.press_action;
+      delete settings.press_keys;
+    } else {
+      settings.press_kind = kindSel.value;
+    }
+    onMutate();
+    renderSub();
+  });
+
+  box.appendChild(kindSel);
+  box.appendChild(subHost);
+  renderSub();
+  return box;
+}
+
+async function addKeyAt(col, row, uuid, settings) {
+  const actionType = getActionType(uuid);
+  await updateKeyAt(col, row, {
+    col, row, uuid,
+    name: actionType?.name || '',
+    settings,
+    states: [],
+  });
+}
+
+async function updateKeyAt(col, row, keyObj) {
+  const layout = clone(appState.layout);
+  const page = layout.pages.find(p => p.id === appState.active_page_id);
+  if (!page) return;
+  page.keys = page.keys.filter(k => !(k.col === col && k.row === row));
+  page.keys.push(keyObj);
+  await saveLayout(layout, page.id, `Saved slot (${col},${row})`);
+}
+
+async function deleteKeyAt(col, row) {
+  const layout = clone(appState.layout);
+  const page = layout.pages.find(p => p.id === appState.active_page_id);
+  if (!page) return;
+  page.keys = page.keys.filter(k => !(k.col === col && k.row === row));
+  await saveLayout(layout, page.id, `Cleared slot (${col},${row})`);
+}
+
+async function duplicateKeyToEmptySlot(col, row) {
+  const layout = clone(appState.layout);
+  const page = layout.pages.find(p => p.id === appState.active_page_id);
+  const src = page?.keys.find(k => k.col === col && k.row === row);
+  if (!src) return;
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 5; c++) {
+      if (!page.keys.some(k => k.col === c && k.row === r)) {
+        const copy = clone(src);
+        copy.col = c;
+        copy.row = r;
+        page.keys.push(copy);
+        selection = { kind: 'slot', col: c, row: r };
+        await saveLayout(layout, page.id, `Copied button to (${c},${r})`);
+        return;
+      }
+    }
+  }
+  showToast('No empty slots left on this page', true);
+}
+
+async function moveKeyToPage(col, row, targetPageId) {
+  const layout = clone(appState.layout);
+  const srcPage = layout.pages.find(p => p.id === appState.active_page_id);
+  const dstPage = layout.pages.find(p => p.id === targetPageId);
+  if (!srcPage || !dstPage) return;
+  const idx = srcPage.keys.findIndex(k => k.col === col && k.row === row);
+  if (idx < 0) return;
+
+  let destCol = col, destRow = row;
+  if (dstPage.keys.some(k => k.col === destCol && k.row === destRow)) {
+    let found = false;
+    for (let r = 0; r < 3 && !found; r++) {
+      for (let c = 0; c < 5 && !found; c++) {
+        if (!dstPage.keys.some(k => k.col === c && k.row === r)) {
+          destCol = c; destRow = r; found = true;
+        }
+      }
+    }
+    if (!found) {
+      showToast(`Page "${dstPage.name}" has no empty slots`, true);
+      return;
+    }
+  }
+  const [moved] = srcPage.keys.splice(idx, 1);
+  moved.col = destCol;
+  moved.row = destRow;
+  dstPage.keys.push(moved);
+  selection = { kind: 'slot', col: destCol, row: destRow };
+  await saveLayout(layout, dstPage.id, `Moved button to "${dstPage.name}" (${destCol},${destRow})`);
+}
+
+// ---- B. Physical RGB Button Inspector ----
+function renderButtonInspector(index) {
+  const cfg = clone(appState.config);
+  const keyName = BUTTON_KEYS[index];
+  const binding = cfg.buttons[keyName];
+
+  inspectorEl.innerHTML = `
+    <div class="insp-head">
+      <div>
+        <div class="insp-title">${BUTTON_TITLES[index]}</div>
+        <div class="insp-sub">Saved to loupedeck.toml &bull; Live RGB LED control</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Button Label</label>
+      <input type="text" id="physLabel" maxlength="12" value="${escapeHtml(binding.label)}" />
+    </div>
+
+    <div class="row-2">
+      <div class="field-group">
+        <label>Active LED Color</label>
+        <div class="color-row">
+          <input type="color" id="physActiveColor" value="${escapeHtml(binding.active_color)}" />
+          <input type="text" id="physActiveHex" value="${escapeHtml(binding.active_color)}" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Idle LED Color</label>
+        <div class="color-row">
+          <input type="color" id="physIdleColor" value="${escapeHtml(binding.idle_color)}" />
+          <input type="text" id="physIdleHex" value="${escapeHtml(binding.idle_color)}" />
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Button Action Mode</label>
+      <select id="physMode">
+        <option value="page">Jump to Page</option>
+        <option value="cycle_pages">Cycle Through Pages</option>
+        <option value="game_action">Fire Star Citizen Game Action</option>
+        <option value="hotkey">Send Keyboard Shortcut (e.g. Alt+4)</option>
+      </select>
+    </div>
+
+    <div id="physModeBody"></div>
+
+    <div class="insp-footer">
+      <button class="btn primary" id="btnSavePhys" style="flex:1; justify-content:center;">Save Physical Button</button>
+    </div>
+  `;
+
+  const syncColorPair = (pickerId, hexId, setter) => {
+    const p = document.getElementById(pickerId);
+    const h = document.getElementById(hexId);
+    p.addEventListener('input', () => { h.value = p.value; setter(p.value); });
+    h.addEventListener('input', () => {
+      if (/^#[0-9a-fA-F]{6}$/.test(h.value)) p.value = h.value;
+      setter(h.value);
+    });
+  };
+  syncColorPair('physActiveColor', 'physActiveHex', v => binding.active_color = v);
+  syncColorPair('physIdleColor', 'physIdleHex', v => binding.idle_color = v);
+  document.getElementById('physLabel').addEventListener('input', e => binding.label = e.target.value);
+
+  const modeSel = document.getElementById('physMode');
+  modeSel.value = binding.action.mode || 'page';
+  const bodyEl = document.getElementById('physModeBody');
+
+  function renderModeBody() {
+    bodyEl.innerHTML = '';
+    const mode = modeSel.value;
+    if (mode === 'page') {
+      const fg = document.createElement('div');
+      fg.className = 'field-group';
+      fg.innerHTML = '<label>Target Page</label>';
+      const sel = document.createElement('select');
+      appState.layout.pages.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.name;
+        opt.textContent = p.name;
+        if (binding.action.name && p.name.toLowerCase() === binding.action.name.toLowerCase()) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      if (!binding.action.name && appState.layout.pages[0]) {
+        binding.action = { mode: 'page', name: appState.layout.pages[0].name };
+      }
+      sel.addEventListener('change', () => { binding.action = { mode: 'page', name: sel.value }; });
+      fg.appendChild(sel);
+      bodyEl.appendChild(fg);
+    } else if (mode === 'cycle_pages') {
+      const box = document.createElement('div');
+      box.className = 'section-box';
+      box.innerHTML = '<div class="section-title">Pages to Cycle</div>';
+      const selected = new Set((binding.action.pages || []).map(x => x.toLowerCase()));
+      appState.layout.pages.forEach(p => {
+        const lbl = document.createElement('label');
+        lbl.className = 'check-row';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selected.has(p.name.toLowerCase());
+        cb.addEventListener('change', () => {
+          const list = [];
+          box.querySelectorAll('input[type="checkbox"]').forEach((el, idx) => {
+            if (el.checked) list.push(appState.layout.pages[idx].name);
+          });
+          binding.action = { mode: 'cycle_pages', pages: list };
+        });
+        lbl.appendChild(cb);
+        lbl.appendChild(document.createTextNode(p.name));
+        box.appendChild(lbl);
+      });
+      bodyEl.appendChild(box);
+    } else if (mode === 'game_action') {
+      const actionOpts = catalog.game_actions.map(a => ({
+        const: a.name,
+        title: `${a.label} (${a.name})`,
+        description: a.category,
+      }));
+      bodyEl.appendChild(buildSearchableSelectField('Star Citizen Game Action', actionOpts, binding.action.game_action || '', (v) => {
+        binding.action = { mode: 'game_action', game_action: v };
+      }, 'Search game actions...'));
+    } else if (mode === 'hotkey') {
+      const fg = document.createElement('div');
+      fg.className = 'field-group';
+      fg.innerHTML = '<label>Keyboard Shortcut</label>';
+      fg.appendChild(buildHotkeyRecorderInput(binding.action.keys || '', (v) => {
+        binding.action = { mode: 'hotkey', keys: v };
+      }, 'e.g. Alt+4, F4, Ctrl+Shift+F5'));
+      bodyEl.appendChild(fg);
+    }
+  }
+
+  modeSel.addEventListener('change', () => {
+    if (modeSel.value === 'page') binding.action = { mode: 'page', name: appState.layout.pages[0]?.name || 'Flight' };
+    else if (modeSel.value === 'cycle_pages') binding.action = { mode: 'cycle_pages', pages: appState.layout.pages.map(p => p.name) };
+    else if (modeSel.value === 'hotkey') binding.action = { mode: 'hotkey', keys: 'Alt+4' };
+    else binding.action = { mode: 'game_action', game_action: 'v_invoke_ping' };
+    renderModeBody();
+  });
+  renderModeBody();
+
+  document.getElementById('btnSavePhys').addEventListener('click', () => saveConfig(cfg, `Saved ${BUTTON_TITLES[index]}`));
+}
+
+// ---- C. Rotary Dial Inspector ----
+function renderDialInspector(index) {
+  const cfg = clone(appState.config);
+  const keyName = DIAL_KEYS[index];
+  const dial = cfg.dials[keyName];
+  dial.per_page = dial.per_page || {};
+
+  const actionOpts = catalog.game_actions.map(a => ({
+    const: a.name,
+    title: `${a.label} (${a.name})`,
+    description: a.category,
+  }));
+
+  inspectorEl.innerHTML = `
+    <div class="insp-head">
+      <div>
+        <div class="insp-title">${DIAL_TITLES[index]}</div>
+        <div class="insp-sub">Saved to loupedeck.toml &bull; Turn &amp; push encoder</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Dial Label</label>
+      <input type="text" id="dialLabelInput" value="${escapeHtml(dial.label)}" />
+    </div>
+
+    <div class="section-box" id="dialDefaultBox">
+      <div class="section-title">Default Behavior</div>
+    </div>
+
+    <div class="section-box">
+      <div class="row-inline" style="justify-content:space-between;">
+        <div class="section-title">Per-Page Overrides</div>
+        <button class="btn sm" id="btnAddOverride">+ Override</button>
+      </div>
+      <div id="dialOverridesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <div class="insp-footer">
+      <button class="btn primary" id="btnSaveDial" style="flex:1; justify-content:center;">Save Dial Config</button>
+    </div>
+  `;
+
+  document.getElementById('dialLabelInput').addEventListener('input', e => dial.label = e.target.value);
+
+  function buildDialModeEditor(modeObj, onReplace) {
+    const wrap = document.createElement('div');
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.gap = '7px';
+
+    const sel = document.createElement('select');
+    [
+      ['game_actions', 'Star Citizen Game Actions (CW / CCW / Push)'],
+      ['brightness', 'Brightness (Turn) + Next Page (Push)'],
+      ['page_cycle', 'Page Cycle (Turn) + Flight (Push)'],
+    ].forEach(([v, lbl]) => {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = lbl;
+      if (modeObj.mode === v) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    wrap.appendChild(sel);
+
+    const sub = document.createElement('div');
+    sub.style.display = 'flex';
+    sub.style.flexDirection = 'column';
+    sub.style.gap = '6px';
+    wrap.appendChild(sub);
+
+    function renderSub(m) {
+      sub.innerHTML = '';
+      if (m.mode === 'game_actions') {
+        sub.appendChild(buildSearchableSelectField('Turn Clockwise (+)', actionOpts, m.cw || '', v => m.cw = v, 'Search CW action...'));
+        sub.appendChild(buildSearchableSelectField('Turn Counter-Clockwise (-)', actionOpts, m.ccw || '', v => m.ccw = v, 'Search CCW action...'));
+        sub.appendChild(buildSearchableSelectField('Push Dial (optional)', actionOpts, m.press || '', v => m.press = v || null, 'Search push action...'));
+      }
+    }
+
+    sel.addEventListener('change', () => {
+      let next;
+      if (sel.value === 'game_actions') {
+        next = { mode: 'game_actions', cw: 'v_ifcs_speed_limiter_up', ccw: 'v_ifcs_speed_limiter_down', press: 'v_ifcs_speed_limiter_toggle' };
+      } else {
+        next = { mode: sel.value };
+      }
+      onReplace(next);
+      renderSub(next);
+    });
+    renderSub(modeObj);
+    return wrap;
+  }
+
+  document.getElementById('dialDefaultBox').appendChild(
+    buildDialModeEditor(dial.default, next => { dial.default = next; })
+  );
+
+  const ovList = document.getElementById('dialOverridesList');
+  function renderOverrides() {
+    ovList.innerHTML = '';
+    const entries = Object.entries(dial.per_page);
+    if (entries.length === 0) {
+      ovList.innerHTML = '<div class="field-help">No page overrides. This dial uses its default behavior on every page.</div>';
+      return;
+    }
+    entries.forEach(([pageName, modeObj]) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid var(--border); border-radius:8px; padding:8px; background:#0d121c; display:flex; flex-direction:column; gap:6px;';
+      const head = document.createElement('div');
+      head.className = 'row-inline';
+      head.style.justifyContent = 'space-between';
+      head.innerHTML = `<strong style="font-size:12px;">On page: ${escapeHtml(pageName)}</strong>`;
+      const rm = document.createElement('button');
+      rm.className = 'btn sm danger';
+      rm.textContent = 'Remove';
+      rm.addEventListener('click', () => { delete dial.per_page[pageName]; renderOverrides(); });
+      head.appendChild(rm);
+      card.appendChild(head);
+      card.appendChild(buildDialModeEditor(modeObj, next => { dial.per_page[pageName] = next; }));
+      ovList.appendChild(card);
+    });
+  }
+  renderOverrides();
+
+  document.getElementById('btnAddOverride').addEventListener('click', () => {
+    const unused = appState.layout.pages.find(p => !dial.per_page[p.name]);
+    const pageName = prompt('Page name for dial override:', unused ? unused.name : 'Salvage');
+    if (!pageName || !pageName.trim()) return;
+    dial.per_page[pageName.trim()] = {
+      mode: 'game_actions',
+      cw: 'v_ifcs_speed_limiter_up',
+      ccw: 'v_ifcs_speed_limiter_down',
+      press: 'v_ifcs_speed_limiter_toggle',
+    };
+    renderOverrides();
+  });
+
+  document.getElementById('btnSaveDial').addEventListener('click', () => saveConfig(cfg, `Saved ${DIAL_TITLES[index]}`));
+}
+
+// ---- D. Global Device & Star Citizen Settings ----
+function renderSettingsInspector() {
+  const cfg = clone(appState.config);
+
+  inspectorEl.innerHTML = `
+    <div class="insp-head">
+      <div>
+        <div class="insp-title">Device &amp; Star Citizen Settings</div>
+        <div class="insp-sub">Saved to loupedeck.toml &amp; applied live</div>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-title">Hardware &amp; Behavior</div>
+      <div class="field-group">
+        <label>LCD Brightness <span id="brightVal">${cfg.brightness}/10</span></label>
+        <input type="range" id="cfgBright" min="0" max="10" value="${cfg.brightness}" />
+      </div>
+      <label class="check-row"><input type="checkbox" id="cfgHaptics" ${cfg.haptics ? 'checked' : ''} /> Enable haptic vibration feedback</label>
+      <label class="check-row"><input type="checkbox" id="cfgAutoSwitch" ${cfg.auto_switch ? 'checked' : ''} /> Auto-switch pages with Star Citizen seat/mode</label>
+      <div class="field-group">
+        <label>Demo Mode (test gauges without launching game)</label>
+        <select id="cfgDemo">
+          <option value="off">Off (Live Star Citizen telemetry)</option>
+          <option value="data">Fake telemetry data</option>
+          <option value="deaths">Fake telemetry + death tint</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-title">Connection Overrides</div>
+      <div class="field-group">
+        <label>Serial Port (leave blank for auto-detect)</label>
+        <input type="text" id="cfgPort" value="${escapeHtml(cfg.serial_port || '')}" placeholder="Auto-detect Loupedeck Live S (e.g. COM3)" />
+      </div>
+      <div class="field-group">
+        <label>Telemetry Passphrase (leave blank for auto-read)</label>
+        <input type="password" id="cfgPass" value="${escapeHtml(cfg.passphrase || '')}" placeholder="Auto-read from Star Citizen attributes.xml" />
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-title">Storage &amp; Reset</div>
+      <div class="field-help"><strong>Layout:</strong> ${escapeHtml(appState.layout_path || 'loupedeck-layout.json')}</div>
+      <div class="field-help"><strong>Config:</strong> ${escapeHtml(appState.config_path || 'loupedeck.toml')}</div>
+      <div class="row-inline" style="margin-top:4px; flex-wrap:wrap;">
+        <button class="btn sm danger" id="btnResetLayout">Reset Pages to Defaults</button>
+        <button class="btn sm danger" id="btnResetConfig">Reset Buttons/Dials</button>
+      </div>
+    </div>
+
+    <div class="insp-footer">
+      <button class="btn primary" id="btnSaveSettings" style="flex:1; justify-content:center;">Save Settings</button>
+    </div>
+  `;
+
+  document.getElementById('cfgDemo').value = cfg.demo_mode || 'off';
+  document.getElementById('cfgBright').addEventListener('input', e => {
+    cfg.brightness = Number(e.target.value);
+    document.getElementById('brightVal').textContent = `${cfg.brightness}/10`;
+  });
+  document.getElementById('cfgHaptics').addEventListener('change', e => cfg.haptics = e.target.checked);
+  document.getElementById('cfgAutoSwitch').addEventListener('change', e => cfg.auto_switch = e.target.checked);
+  document.getElementById('cfgDemo').addEventListener('change', e => cfg.demo_mode = e.target.value);
+  document.getElementById('cfgPort').addEventListener('input', e => cfg.serial_port = e.target.value.trim() || null);
+  document.getElementById('cfgPass').addEventListener('input', e => cfg.passphrase = e.target.value.trim() || null);
+
+  document.getElementById('btnSaveSettings').addEventListener('click', () => saveConfig(cfg, 'Settings saved & applied live'));
+
+  document.getElementById('btnResetLayout').addEventListener('click', async () => {
+    if (!confirm('Reset all pages and touchscreen buttons back to the default StarDeck MK2 layout?')) return;
+    const res = await fetch('/api/layout/reset', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.error || 'Reset failed', true); return; }
+    appState.layout = data.layout;
+    appState.active_page_id = data.active_page_id;
+    syncSlotMetadata();
+    showToast('Reset pages to StarDeck MK2 defaults');
+  });
+
+  document.getElementById('btnResetConfig').addEventListener('click', async () => {
+    if (!confirm('Reset physical RGB buttons, dials, and device settings back to defaults?')) return;
+    const res = await fetch('/api/config/reset', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.error || 'Reset failed', true); return; }
+    appState.config = data.config;
+    renderSettingsInspector();
+    showToast('Reset buttons, dials, and settings to defaults');
+  });
+}
+
 connect();
+loadEditorData();
 </script>
 </body>
 </html>

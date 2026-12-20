@@ -24,6 +24,7 @@ use crate::driver::{
     GRID_COLS, GRID_ROWS, MAX_BRIGHTNESS,
 };
 use crate::image::{RenderedTile, TileRenderer};
+use crate::layout::{self, UserLayout, HOTKEY_UUID};
 use crate::profile::{self, Action, Profile};
 use crate::sim::{SimCommand, SimHub};
 
@@ -37,6 +38,8 @@ const FLASH_DURATION: Duration = Duration::from_millis(300);
 pub struct HostOptions {
     pub bundle_dir: PathBuf,
     pub config: Config,
+    pub config_path: PathBuf,
+    pub layout_path: PathBuf,
     pub simulate_only: bool,
     pub web_addr: Option<SocketAddr>,
 }
@@ -71,35 +74,54 @@ pub async fn run(opts: HostOptions) -> Result<()> {
         )
     })?;
     let manifest: Value = serde_json::from_str(&manifest_text)?;
-    let profile = profile::load_mk2(&opts.bundle_dir)?;
+    let mut profile = profile::load_mk2(&opts.bundle_dir)?;
     anyhow::ensure!(
         !profile.pages.is_empty(),
         "StarDeck MK2 profile contains no pages"
     );
 
-    let page_names: Vec<String> = profile
-        .pages
-        .iter()
-        .map(|id| profile.page_name(id).to_owned())
-        .collect();
+    if opts.layout_path.is_file() {
+        match UserLayout::load(&opts.layout_path) {
+            Ok(custom) => {
+                if let Err(err) = custom.apply_to_profile(&mut profile) {
+                    tracing::warn!(
+                        "ignoring invalid custom layout {}: {err}",
+                        opts.layout_path.display()
+                    );
+                } else {
+                    tracing::info!(
+                        "loaded custom layout from {} ({} pages)",
+                        opts.layout_path.display(),
+                        profile.pages.len()
+                    );
+                }
+            }
+            Err(err) => {
+                tracing::warn!(
+                    "could not load custom layout {}: {err}",
+                    opts.layout_path.display()
+                );
+            }
+        }
+    }
+
+    let initial_page = profile
+        .find_page_by_name("Flight")
+        .map(str::to_owned)
+        .unwrap_or_else(|| profile.pages[0].clone());
 
     let (sim_input_tx, mut sim_input_rx) = mpsc::unbounded_channel::<SimCommand>();
     let sim_hub = if let Some(addr) = opts.web_addr {
-        let button_labels = [
-            opts.config.buttons.bottom_left.label.clone(),
-            opts.config.buttons.top_right.label.clone(),
-            opts.config.buttons.mid_right.label.clone(),
-            opts.config.buttons.bottom_right.label.clone(),
-        ];
-        let dial_labels = [
-            opts.config.dials.top.label.clone(),
-            opts.config.dials.bottom.label.clone(),
-        ];
+        let catalog = layout::load_bundle_catalog(&opts.bundle_dir, &manifest);
+        let current_layout = UserLayout::from_profile(&profile);
         let hub = SimHub::new(
-            page_names,
-            button_labels,
-            dial_labels,
-            opts.config.brightness,
+            opts.bundle_dir.clone(),
+            opts.config_path.clone(),
+            opts.layout_path.clone(),
+            catalog,
+            current_layout,
+            opts.config.clone(),
+            initial_page.clone(),
             sim_input_tx,
         );
         hub.clone().spawn_server(addr);
@@ -186,8 +208,11 @@ pub async fn run(opts: HostOptions) -> Result<()> {
 
     let mut host = HostState::new(
         opts.bundle_dir,
+        opts.config_path,
+        opts.layout_path,
         manifest,
         profile,
+        initial_page,
         opts.config,
         to_plugin_tx,
         hw_handle,
@@ -221,10 +246,7 @@ pub async fn run(opts: HostOptions) -> Result<()> {
                 host.on_hardware_event(ev);
             }
             Some(cmd) = sim_input_rx.recv() => {
-                match cmd {
-                    SimCommand::Hardware(ev) => host.on_hardware_event(ev),
-                    SimCommand::SelectPage(name) => host.switch_to_page_by_name(&name),
-                }
+                host.on_sim_command(cmd);
             }
             _ = flush_tick.tick() => {
                 host.on_flush_tick();
@@ -239,6 +261,9 @@ pub async fn run(opts: HostOptions) -> Result<()> {
 }
 
 struct HostState {
+    bundle_dir: PathBuf,
+    config_path: PathBuf,
+    layout_path: PathBuf,
     manifest: Value,
     profile: Profile,
     config: Config,
@@ -260,25 +285,28 @@ struct HostState {
 }
 
 impl HostState {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         bundle_dir: PathBuf,
+        config_path: PathBuf,
+        layout_path: PathBuf,
         manifest: Value,
         profile: Profile,
+        initial_page: String,
         config: Config,
         to_plugin: mpsc::UnboundedSender<String>,
         hw: Option<LiveSHandle>,
         sim: Option<SimHub>,
     ) -> Self {
-        let initial_page = profile
-            .find_page_by_name("Flight")
-            .map(str::to_owned)
-            .unwrap_or_else(|| profile.pages[0].clone());
         let brightness = config.brightness.min(MAX_BRIGHTNESS);
         Self {
+            renderer: TileRenderer::new(bundle_dir.clone()),
+            bundle_dir,
+            config_path,
+            layout_path,
             manifest,
             profile,
             config,
-            renderer: TileRenderer::new(bundle_dir),
             to_plugin,
             hw,
             sim,
@@ -294,6 +322,128 @@ impl HostState {
             dirty_tiles: HashSet::new(),
             flash_until: HashMap::new(),
         }
+    }
+
+    fn on_sim_command(&mut self, cmd: SimCommand) {
+        match cmd {
+            SimCommand::Hardware(ev) => self.on_hardware_event(ev),
+            SimCommand::SelectPage(name) => self.switch_to_page_by_name(&name),
+            SimCommand::SelectPageById(id) => {
+                if self.profile.page_map.contains_key(&id) && id != self.current_page {
+                    let name = self.profile.page_name(&id).to_owned();
+                    self.push_log(format!("page -> `{name}`"));
+                    self.activate_page(&id);
+                }
+            }
+            SimCommand::ApplyLayout {
+                layout,
+                select_page_id,
+                reply,
+            } => {
+                let res = self.apply_user_layout(layout, select_page_id);
+                let _ = reply.send(res);
+            }
+            SimCommand::ResetLayout { reply } => {
+                let res = self.reset_user_layout();
+                let _ = reply.send(res);
+            }
+            SimCommand::UpdateConfig { config, reply } => {
+                let res = self.apply_user_config(config);
+                let _ = reply.send(res);
+            }
+            SimCommand::ResetConfig { reply } => {
+                let default_cfg = Config::default();
+                let res = self
+                    .apply_user_config(default_cfg.clone())
+                    .map(|()| default_cfg);
+                let _ = reply.send(res);
+            }
+        }
+    }
+
+    fn apply_user_layout(
+        &mut self,
+        layout: UserLayout,
+        select_page_id: Option<String>,
+    ) -> Result<String, String> {
+        layout
+            .apply_to_profile(&mut self.profile)
+            .map_err(|e| e.to_string())?;
+        layout
+            .save(&self.layout_path)
+            .map_err(|e| format!("failed to save {}: {e}", self.layout_path.display()))?;
+
+        let target_page = select_page_id
+            .filter(|id| self.profile.page_map.contains_key(id))
+            .or_else(|| {
+                self.profile
+                    .page_map
+                    .contains_key(&self.current_page)
+                    .then(|| self.current_page.clone())
+            })
+            .unwrap_or_else(|| self.profile.pages[0].clone());
+
+        self.activate_page(&target_page);
+        if let Some(sim) = &self.sim {
+            sim.set_layout(layout, &target_page);
+        }
+        self.push_log(format!(
+            "saved layout ({} pages) to {}",
+            self.profile.pages.len(),
+            self.layout_path.display()
+        ));
+        Ok(target_page)
+    }
+
+    fn reset_user_layout(&mut self) -> Result<(UserLayout, String), String> {
+        let fresh = profile::load_mk2(&self.bundle_dir).map_err(|e| e.to_string())?;
+        if self.layout_path.is_file() {
+            let _ = std::fs::remove_file(&self.layout_path);
+        }
+        self.profile = fresh;
+        let target_page = self
+            .profile
+            .find_page_by_name("Flight")
+            .map(str::to_owned)
+            .unwrap_or_else(|| self.profile.pages[0].clone());
+        let layout = UserLayout::from_profile(&self.profile);
+        self.activate_page(&target_page);
+        if let Some(sim) = &self.sim {
+            sim.set_layout(layout.clone(), &target_page);
+        }
+        self.push_log("reset layout to StarDeck MK2 defaults".to_owned());
+        Ok((layout, target_page))
+    }
+
+    fn apply_user_config(&mut self, mut config: Config) -> Result<(), String> {
+        config.brightness = config.brightness.min(MAX_BRIGHTNESS);
+        config
+            .save(&self.config_path)
+            .map_err(|e| format!("failed to save {}: {e}", self.config_path.display()))?;
+
+        self.brightness = config.brightness;
+        self.config = config.clone();
+
+        if let Some(hw) = &self.hw {
+            hw.send(HardwareCommand::SetBrightness(self.brightness));
+        }
+
+        // Push updated global settings (demo mode, auto-switch, passphrase) to the embedded plugin.
+        let settings = self.config.to_plugin_global_settings(DEVICE_ID);
+        self.send_plugin(&json!({
+            "event": "didReceiveGlobalSettings",
+            "payload": { "settings": settings },
+        }));
+
+        // Re-activate current page so updated dial & button bindings and LEDs take effect live.
+        let page = self.current_page.clone();
+        self.activate_page(&page);
+
+        if let Some(sim) = &self.sim {
+            sim.set_config(config);
+        }
+        self.push_log(format!("saved config to {}", self.config_path.display()));
+        Ok(())
     }
 
     fn shutdown(&mut self) {
@@ -536,7 +686,7 @@ impl HostState {
                     controller: "Keypad",
                     column: 10 + button.index() as u32,
                     row: 0,
-                    settings: json!({ "game_action": game_action }),
+                    settings: json!({ "action_name": game_action }),
                 };
                 self.send_plugin(&virtual_event("willAppear", &ctrl, json!({})));
                 self.button_controls[button.index()] = Some(ctrl);
@@ -570,6 +720,24 @@ impl HostState {
         let Some(slot) = self.slots.get(&pos) else {
             return self.renderer.black();
         };
+
+        // 0. Native Loupedeck Keyboard Shortcut tile (rendered locally; works offline too)
+        if slot.action.uuid == HOTKEY_UUID {
+            let s = &slot.action.settings;
+            let keys = s["keys"].as_str().unwrap_or("");
+            let label = s["label"]
+                .as_str()
+                .or_else(|| s["label_text"].as_str())
+                .unwrap_or("");
+            let icon = s["icon"].as_str();
+            let color = s["color"].as_str().unwrap_or("#38bdf8");
+            let bg = s["bg_color"].as_str().unwrap_or("#0b1220");
+            let show_keys = s["show_keys"].as_bool().unwrap_or(true);
+            return self
+                .renderer
+                .render_hotkey_tile(label, keys, icon, color, bg, show_keys);
+        }
+
         let state = slot.state;
 
         // 1. Dynamic image sent via `setImage`
@@ -662,7 +830,13 @@ impl HostState {
                 self.active_touches.insert(touch_id, pos);
                 self.vibrate(Haptic::Short);
                 if let Some(slot) = self.slots.get(&pos) {
-                    if self.is_plugin_action(&slot.action.uuid) {
+                    if slot.action.uuid == HOTKEY_UUID {
+                        let keys = slot.action.settings["keys"]
+                            .as_str()
+                            .unwrap_or("")
+                            .to_owned();
+                        self.trigger_hotkey(&keys, Some(pos));
+                    } else if self.is_plugin_action(&slot.action.uuid) {
                         self.send_plugin(&action_event("keyDown", slot, json!({})));
                     }
                 }
@@ -702,6 +876,11 @@ impl HostState {
                         if let Some(ctrl) = &self.button_controls[button.index()] {
                             let ev = if pressed { "keyDown" } else { "keyUp" };
                             self.send_plugin(&virtual_event(ev, ctrl, json!({})));
+                        }
+                    }
+                    ButtonAction::Hotkey { keys } => {
+                        if pressed {
+                            self.trigger_hotkey(&keys, None);
                         }
                     }
                 }
@@ -794,7 +973,7 @@ impl HostState {
                 ButtonAction::CyclePages { pages } => {
                     pages.iter().any(|p| p.eq_ignore_ascii_case(page_name))
                 }
-                ButtonAction::GameAction { .. } => false,
+                ButtonAction::GameAction { .. } | ButtonAction::Hotkey { .. } => false,
             };
             let color = if is_active {
                 binding.active_rgb()
@@ -813,7 +992,12 @@ impl HostState {
     fn sync_status(&self) {
         if let Some(sim) = &self.sim {
             let page_name = self.profile.page_name(&self.current_page);
-            sim.set_status(page_name, self.hw_port.as_deref(), self.brightness);
+            sim.set_status(
+                page_name,
+                &self.current_page,
+                self.hw_port.as_deref(),
+                self.brightness,
+            );
         }
     }
 
@@ -869,6 +1053,43 @@ impl HostState {
         }
     }
 
+    fn trigger_hotkey(&mut self, keys: &str, pos: Option<KeyPos>) {
+        let normalized = normalize_hotkey(keys);
+        if normalized.is_empty() {
+            if let Some(p) = pos {
+                self.flash_tile(p, Rgb::new(240, 80, 40));
+            }
+            self.push_log("hotkey error: no shortcut configured".to_owned());
+            return;
+        }
+        match sc_streamdeck::press::Shortcut::parse(&normalized) {
+            Ok(shortcut) => {
+                if let Some(p) = pos {
+                    self.flash_tile(p, Rgb::new(40, 220, 120));
+                }
+                self.vibrate(Haptic::SharpClick);
+                self.push_log(format!("hotkey -> `{normalized}`"));
+                let label = normalized;
+                let sim = self.sim.clone();
+                tokio::task::spawn_blocking(move || {
+                    if let Err(err) = sc_streamdeck::press::send(&shortcut) {
+                        tracing::warn!("hotkey `{label}` failed: {err}");
+                        if let Some(sim) = sim {
+                            sim.push_log(format!("hotkey `{label}` failed: {err}"));
+                        }
+                    }
+                });
+            }
+            Err(err) => {
+                if let Some(p) = pos {
+                    self.flash_tile(p, Rgb::new(240, 80, 40));
+                }
+                self.vibrate(Haptic::Buzz);
+                self.push_log(format!("invalid hotkey `{normalized}`: {err}"));
+            }
+        }
+    }
+
     fn push_log(&self, line: String) {
         if let Some(sim) = &self.sim {
             sim.push_log(line);
@@ -898,6 +1119,26 @@ fn action_event(event: &str, slot: &KeySlot, extra: Value) -> Value {
     })
 }
 
+fn normalize_hotkey(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.contains('+') {
+        return trimmed.to_owned();
+    }
+    // Allow friendly modifier-dash notation like "Alt-4" or "Ctrl-Shift-F5" while keeping "-" intact.
+    let parts: Vec<&str> = trimmed.split('-').map(str::trim).filter(|s| !s.is_empty()).collect();
+    if parts.len() >= 2
+        && parts[..parts.len() - 1].iter().all(|m| {
+            matches!(
+                m.to_ascii_lowercase().as_str(),
+                "ctrl" | "control" | "rctrl" | "shift" | "alt" | "ralt"
+            )
+        })
+    {
+        return parts.join("+");
+    }
+    trimmed.to_owned()
+}
+
 fn virtual_event(event: &str, ctrl: &VirtualControl, extra: Value) -> Value {
     let mut payload = json!({
         "settings": ctrl.settings,
@@ -918,4 +1159,18 @@ fn virtual_event(event: &str, ctrl: &VirtualControl, extra: Value) -> Value {
         "device": DEVICE_ID,
         "payload": payload,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalizes_dash_notation_hotkeys() {
+        assert_eq!(normalize_hotkey("Alt-4"), "Alt+4");
+        assert_eq!(normalize_hotkey("ctrl-shift-f5"), "ctrl+shift+f5");
+        assert_eq!(normalize_hotkey("Alt+4"), "Alt+4");
+        assert_eq!(normalize_hotkey("-"), "-");
+        assert!(sc_streamdeck::press::Shortcut::parse(&normalize_hotkey("Alt-4")).is_ok());
+    }
 }

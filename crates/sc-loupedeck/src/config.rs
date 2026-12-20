@@ -144,6 +144,8 @@ pub enum ButtonAction {
     CyclePages { pages: Vec<String> },
     /// Trigger a Star Citizen game action directly.
     GameAction { game_action: String },
+    /// Send a Windows keyboard shortcut (e.g. `"Alt+4"`, `"Ctrl+Shift+F5"`).
+    Hotkey { keys: String },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -246,14 +248,18 @@ impl Config {
         Ok(cfg)
     }
 
-    pub fn save_default(path: &Path) -> Result<()> {
-        let text = toml::to_string_pretty(&Self::default())?;
+    pub fn save(&self, path: &Path) -> Result<()> {
+        let text = toml::to_string_pretty(self)?;
         if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
             std::fs::create_dir_all(parent)?;
         }
         std::fs::write(path, text)
             .with_context(|| format!("cannot write config file {}", path.display()))?;
         Ok(())
+    }
+
+    pub fn save_default(path: &Path) -> Result<()> {
+        Self::default().save(path)
     }
 
     /// Translates host config into the `didReceiveGlobalSettings` JSON object `sc-streamdeck` reads.
