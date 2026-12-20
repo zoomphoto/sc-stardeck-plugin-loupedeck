@@ -1,4 +1,20 @@
-# StarDeck
+# sc-loupedeck (Unofficial Loupedeck Live S Host for Star Citizen Telemetry)
+
+> **Unofficial & Independent Notice:** This project is unofficial and independent. It is neither
+> endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
+
+This repository adds **`sc-loupedeck`**, a standalone native Windows executable that embeds the
+open-source Star Citizen telemetry & gauge engine and drives a **Loupedeck Live S** directly over
+USB Serial—no Elgato Stream Deck app and no Logi Options+ required.
+
+- **Download Windows Release:** [Latest GitHub Release](https://github.com/zoomphoto/sc-stardeck-plugin-loupedeck/releases/latest)
+- **Full Loupedeck Live S Guide & Hardware Mapping:** [crates/sc-loupedeck/README.md](crates/sc-loupedeck/README.md)
+- **Build `.exe` on Windows:** `.\build.ps1` (stages `dist\sc-loupedeck\sc-loupedeck.exe`)
+- **Build & Publish a GitHub Release:** `.\release.ps1`
+
+---
+
+## Upstream StarDeck Documentation
 
 StarDeck is an Elgato Stream Deck plugin for Star Citizen. Its keys show live values from the
 running game, such as speed, altitude, fuel, shields and your CrimeStat. A key press sends an action
