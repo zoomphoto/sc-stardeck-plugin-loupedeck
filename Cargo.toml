@@ -7,6 +7,7 @@ members = [
     "crates/sc-field-catalog",
     "crates/sd-protocol",
     "crates/sc-streamdeck",
+    "crates/sc-loupedeck",
     "xtask",
 ]
 exclude = ["deckview"]

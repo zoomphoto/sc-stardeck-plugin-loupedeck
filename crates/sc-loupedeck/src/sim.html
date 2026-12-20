@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Loupedeck Live S — Star Citizen Telemetry Host</title>
+<style>
+  :root {
+    --bg: #0c0f14;
+    --chassis: #181c24;
+    --bezel: #07080a;
+    --border: #2a3140;
+    --text: #dce6f5;
+    --muted: #7c8aa3;
+    --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #141b29 0%, var(--bg) 65%);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+    gap: 18px;
+  }
+  header {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(24, 28, 36, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .title { font-weight: 700; letter-spacing: 0.04em; font-size: 15px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #10141c;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .pill.live { color: #4ade80; border-color: #166534; }
+  .pill.page { color: var(--accent); border-color: #0369a1; font-weight: 600; }
+
+  .device {
+    background: linear-gradient(180deg, #222834 0%, var(--chassis) 100%);
+    border: 2px solid #2e3646;
+    border-radius: 22px;
+    padding: 22px 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+    display: grid;
+    grid-template-columns: 92px auto 76px;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    height: 290px;
+    padding: 6px 0;
+  }
+
+  .dial-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .dial {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3a4252, #12161f 75%);
+    border: 3px solid #485266;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.12);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease;
+  }
+  .dial:active { transform: scale(0.94); }
+  .dial-notch {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 4px;
+    height: 14px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .dial-controls {
+    display: flex;
+    gap: 4px;
+  }
+  .dial-btn {
+    background: #11151d;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    font-size: 11px;
+    padding: 2px 7px;
+    cursor: pointer;
+  }
+  .dial-btn:hover { border-color: var(--accent); }
+  .control-label {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .phys-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid #3c4558;
+    background: #10141c;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    transition: transform 0.07s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phys-btn:active { transform: scale(0.92); }
+
+  .screen-bezel {
+    background: var(--bezel);
+    border-radius: 14px;
+    padding: 12px 18px;
+    border: 2px solid #0e1118;
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.9);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 84px);
+    grid-template-rows: repeat(3, 84px);
+    gap: 10px;
+  }
+  .key {
+    width: 84px;
+    height: 84px;
+    border-radius: 10px;
+    background: #04060a;
+    border: 1px solid #1a2130;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.06s ease, border-color 0.12s ease;
+  }
+  .key:hover { border-color: #3b4b68; }
+  .key.pressed { transform: scale(0.94); border-color: var(--accent); }
+  .key img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .toolbar {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pages { display: flex; flex-wrap: wrap; gap: 6px; }
+  .page-btn {
+    background: #141923;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .page-btn.active { border-color: var(--accent); color: var(--accent); background: #0f2234; }
+
+  .log {
+    width: 100%;
+    max-width: 820px;
+    height: 150px;
+    overflow-y: auto;
+    background: #080a0f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    color: #9fb0c8;
+    user-select: text;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="title">LOUPEDECK LIVE S &bull; STAR CITIZEN TELEMETRY</div>
+    <div class="pill-row">
+      <span id="hwStatus" class="pill">HW: simulator</span>
+      <span id="pageBadge" class="pill page">PAGE: —</span>
+      <span id="brightBadge" class="pill">BRIGHTNESS: 8/10</span>
+    </div>
+  </header>
+
+  <div class="device">
+    <div class="stack">
+      <div class="dial-wrap">
+        <div class="dial" id="dial0" title="Scroll to turn, click to push"><div class="dial-notch"></div></div>
+        <div class="dial-controls">
+          <button class="dial-btn" data-dial="0" data-delta="-1">&minus;</button>
+          <button class="dial-btn" data-dial="0" data-delta="1">+</button>
+        </div>
+        <div class="control-label" id="dial0Label">DIAL 1</div>
+      </div>
+
+      <div class="dial-wrap">
+        <div class="dial" id="dial1" title="Scroll to turn, click to push"><div class="dial-notch"></div></div>
+        <div class="dial-controls">
+          <button class="dial-btn" data-dial="1" data-delta="-1">&minus;</button>
+          <button class="dial-btn" data-dial="1" data-delta="1">+</button>
+        </div>
+        <div class="control-label" id="dial1Label">DIAL 2</div>
+      </div>
+
+      <button class="phys-btn" id="btn0">PILOT</button>
+    </div>
+
+    <div class="screen-bezel">
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="stack">
+      <button class="phys-btn" id="btn1">SHIP</button>
+      <button class="phys-btn" id="btn2">SELF</button>
+      <button class="phys-btn" id="btn3">MODE</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="pages" id="pageButtons"></div>
+    <div id="hint">Tip: scroll over dials to rotate; hold touchscreen keys for hold-to-confirm actions.</div>
+  </div>
+
+  <div class="log" id="log"></div>
+
+<script>
+const gridEl = document.getElementById('grid');
+const keyEls = [];
+const dialAngles = [0, 0];
+
+for (let row = 0; row < 3; row++) {
+  for (let col = 0; col < 5; col++) {
+    const div = document.createElement('div');
+    div.className = 'key';
+    const img = document.createElement('img');
+    div.appendChild(img);
+    div.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      div.setPointerCapture(e.pointerId);
+      div.classList.add('pressed');
+      send({ t: 'key', col, row, down: true });
+    });
+    const up = () => {
+      if (!div.classList.contains('pressed')) return;
+      div.classList.remove('pressed');
+      send({ t: 'key', col, row, down: false });
+    };
+    div.addEventListener('pointerup', up);
+    div.addEventListener('pointercancel', up);
+    gridEl.appendChild(div);
+    keyEls.push({ div, img });
+  }
+}
+
+for (let i = 0; i < 4; i++) {
+  const el = document.getElementById('btn' + i);
+  el.addEventListener('pointerdown', () => send({ t: 'button', index: i, down: true }));
+  el.addEventListener('pointerup', () => send({ t: 'button', index: i, down: false }));
+}
+
+for (let i = 0; i < 2; i++) {
+  const el = document.getElementById('dial' + i);
+  el.addEventListener('pointerdown', () => send({ t: 'dial_press', index: i, down: true }));
+  el.addEventListener('pointerup', () => send({ t: 'dial_press', index: i, down: false }));
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 1 : -1;
+    dialAngles[i] += delta * 24;
+    el.style.transform = `rotate(${dialAngles[i]}deg)`;
+    send({ t: 'dial_rotate', index: i, delta });
+  }, { passive: false });
+}
+
+document.querySelectorAll('.dial-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const idx = Number(btn.dataset.dial);
+    const delta = Number(btn.dataset.delta);
+    dialAngles[idx] += delta * 24;
+    document.getElementById('dial' + idx).style.transform = `rotate(${dialAngles[idx]}deg)`;
+    send({ t: 'dial_rotate', index: idx, delta });
+  });
+});
+
+let ws;
+function send(msg) {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+}
+
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${proto}//${location.host}/ws`);
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.t === 'snapshot') applySnapshot(msg);
+    else if (msg.t === 'tile') {
+      const idx = msg.row * 5 + msg.col;
+      if (keyEls[idx]) keyEls[idx].img.src = msg.png;
+    } else if (msg.t === 'button_color') {
+      setBtnColor(msg.index, msg.color);
+    } else if (msg.t === 'status') {
+      updateStatus(msg);
+    } else if (msg.t === 'log') {
+      appendLog(msg.line);
+    }
+  };
+  ws.onclose = () => setTimeout(connect, 1000);
+}
+
+function setBtnColor(index, hex) {
+  const el = document.getElementById('btn' + index);
+  if (!el) return;
+  el.style.borderColor = hex;
+  el.style.boxShadow = `0 0 16px ${hex}88, inset 0 0 12px ${hex}55`;
+  el.style.background = `radial-gradient(circle, ${hex}44 0%, #10141c 80%)`;
+}
+
+function updateStatus(msg) {
+  const hw = document.getElementById('hwStatus');
+  hw.textContent = msg.hardware ? `HW: ${msg.hardware}` : 'HW: simulator';
+  hw.classList.toggle('live', Boolean(msg.hardware));
+  document.getElementById('pageBadge').textContent = `PAGE: ${msg.page}`;
+  document.getElementById('brightBadge').textContent = `BRIGHTNESS: ${msg.brightness}/10`;
+  document.querySelectorAll('.page-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.page === msg.page);
+  });
+}
+
+function applySnapshot(snap) {
+  snap.tiles.forEach((png, idx) => {
+    if (keyEls[idx] && png) keyEls[idx].img.src = png;
+  });
+  snap.buttons.forEach((b, idx) => {
+    const el = document.getElementById('btn' + idx);
+    if (el) el.textContent = b.label;
+    setBtnColor(idx, b.color);
+  });
+  if (snap.dials && snap.dials.length === 2) {
+    document.getElementById('dial0Label').textContent = snap.dials[0];
+    document.getElementById('dial1Label').textContent = snap.dials[1];
+  }
+  const pagesEl = document.getElementById('pageButtons');
+  pagesEl.innerHTML = '';
+  snap.pages.forEach((name) => {
+    const btn = document.createElement('button');
+    btn.className = 'page-btn';
+    btn.dataset.page = name;
+    btn.textContent = name;
+    btn.addEventListener('click', () => send({ t: 'select_page', name }));
+    pagesEl.appendChild(btn);
+  });
+  updateStatus(snap);
+  const logEl = document.getElementById('log');
+  logEl.innerHTML = '';
+  (snap.logs || []).forEach(appendLog);
+}
+
+function appendLog(line) {
+  const logEl = document.getElementById('log');
+  const div = document.createElement('div');
+  div.textContent = line;
+  logEl.appendChild(div);
+  while (logEl.children.length > 200) logEl.removeChild(logEl.firstChild);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+connect();
+</script>
+</body>
+</html>
